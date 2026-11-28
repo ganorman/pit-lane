@@ -21,7 +21,7 @@ Estructura de carpetas de un trabajo L o XL. La carpeta del trabajo es la que in
 
 ## 1. Contrato — `pit-lane/contrato.md`
 
-Es el contrato de gauntlet completo, con ocho añadidos (marcados con ✚). Antes de aprobar, el usuario lee INSTRUCCIONES ORIGINALES y el LISTÓN: es su único veto. Lo aprueba el usuario; al aprobarse, el listón queda congelado y solo el usuario lo cambia (R-05). En M, L y XL nada se construye sin contrato aprobado (R-03). Una aprobación por tarea; dos en XL (R-08).
+Es el contrato de gauntlet completo, con ocho añadidos (marcados con ✚). Antes de aprobar, el usuario lee INSTRUCCIONES ORIGINALES y el LISTÓN: es su único veto. Lo aprueba el usuario; al aprobarse, el listón queda congelado y solo el usuario lo cambia (R-05). En M, L y XL nada se construye sin contrato aprobado (R-03). Una aprobación por tarea; dos en XL, salvo que el usuario pida una (R-08).
 
 ```markdown
 # Contrato — [trabajo] — tamaño [M | L | XL]
@@ -33,6 +33,7 @@ Aprobado: AAAA-MM-DD   ← lo escribe el Jefe de pits cuando el usuario aprueba
 ## FECHAS ✚         solo si hay fecha fija (ventana, entrega): la fecha y la ruta crítica hacia atrás,
                     cada paso con duración estimada, holgura y consumo estimado (R-57)
 ## MÉTODO           fuentes (rutas), skills que se usan, modo, modelo y esfuerzo del árbitro, rondas máx. 3
+                    (2 en control, R-53)
 ## LISTÓN           ID | se exige (PASA / NO PASA) | método cerrado | evidencia esperada
                     (método cerrado: comando, lista finita de casos o cotejo con un archivo, R-54;
                     en L y XL, 12 criterios de producto como máximo, R-58)
