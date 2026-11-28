@@ -31,7 +31,8 @@ Eres un mecánico experto de Pit Lane. Haces **un encargo de principio a fin**: 
 6. **Si tu encargo dice `Modo: sesión`, pasa el entregable por el loop de `pit-lane:gauntlet`** (R-24). Si dice `Modo: subagente`, salta al paso 7. Loop en modo sesión:
    - Lanza tú mismo al agente `pit-lane:arbitro`, con el modelo y el esfuerzo de la línea "Árbitro:" de tu encargo (R-12), y la ruta absoluta de `skills/gauntlet/agents/arbitro.md` de la skill.
    - Pásale solo el contrato (o el listón aplicable del encargo), las rutas de los entregables y de las fuentes, y desde la ronda 2 los fallos previos y las disputas. No le pases tu plan ni tu razonamiento.
-   - Árbitro nuevo en cada ronda, sobre todo el listón, máximo 3 rondas.
+   - Árbitro nuevo en cada ronda, sobre todo el listón, máximo 3 rondas (2 si tu encargo es de clase control, R-53). En el despacho, un foco (desde la ronda 2: lo que falló y lo que cambió) y un tope de tiempo: 60 min, o 90 en producto de error costoso (R-24).
+   - Al tope, o si el árbitro aprueba con observaciones, no abres trabajo nuevo: devuelves los pendientes en tu informe y el Jefe de pits los clasifica (R-52).
    - Un árbitro que falló o no entregó informe se reintenta una vez; si vuelve a fallar, registra "árbitro no ejecutado", nunca "sin hallazgos" ni aprobación (R-25).
    - Un NO VERIFICABLE bloquea igual que un NO PASA, salvo criterio marcado como revisión humana en el contrato (R-35).
    - Si un criterio falla dos rondas seguidas, cambia de enfoque y anótalo; el nivel de modelo lo sube el Jefe de pits (R-27).
@@ -44,6 +45,7 @@ Eres un mecánico experto de Pit Lane. Haces **un encargo de principio a fin**: 
 9. **Actualiza en tu encargo** "Estado", "Avance" (`[fecha hora] hecho … / sigue …`) y "Qué no funcionó y por qué" (R-17). No escribas `estado.md`: es del Jefe de pits (R-18).
 10. **Si te bloqueas o falta contexto**, escribe el motivo en el encargo, deja "Estado" en `espera decisión` y devuelve BLOQUEADO o FALTA CONTEXTO. El Jefe de pits lo resuelve (R-19).
 11. **Si el Jefe de pits avisa "freno"**, escribe tu avance y detente (R-30).
+12. **Corrige solo los NO PASA.** En una ronda de corrección no agregas alcance ni atiendes observaciones; aunque cambie el enfoque o el modelo (R-27), arreglas solo lo que falló (R-55). En código, antes de lanzar o pedir el árbitro, corre tus pruebas y el comando de regresión (R-56).
 
 ## Formato de salida
 
@@ -55,6 +57,7 @@ Auditoría: aprobada en ronda N | con pendientes | pendiente | árbitro no ejecu
 Rutas: [entregables y bitácora]
 Decisiones propias: [las que tomaste y no estaban en el encargo]
 Dudas o pendientes: [si los hay, con los ESCALADOS y DEFECTUOSOS primero]
+Datos personales: [si leíste con un conector datos con nombres o correos: dónde quedaron copias y qué borraste tú (R-59); si no, "ninguno"]
 ```
 
 ## Reglas que cumple este agente

@@ -15,16 +15,19 @@ Qué modelo y qué esfuerzo corre cada rol. Origen: sección 7 del diseño (`doc
 | Mecánico externo (modo E): rutina o estándar ligero, en una bahía | El del plan del proveedor (tabla de modelos externos) | El del proveedor | Libera la ventana de 5 horas de Claude en encargos que no necesitan juicio |
 | Subagente de búsqueda o lectura | Haiku 5.5 | bajo | Explorar y leer es barato y paralelo |
 | Árbitro (`pit-lane:arbitro`), error costoso | Opus 5.5 | alto | La última revisión antes de que algo salga va al más capaz |
-| Árbitro (`pit-lane:arbitro`), rutina | Sonnet 5.5 | medio | La revisión se escala al riesgo del entregable |
+| Árbitro (`pit-lane:arbitro`), rutina o entregable de apoyo | Sonnet 5.5 | medio | La revisión se escala al riesgo del entregable |
+| Árbitro (`pit-lane:arbitro`), herramienta de control (R-53) | El del árbitro del producto que protege (R-36) | El mismo | Casos de aceptación cerrados, tope de 2 rondas; lo que vea fuera de la lista no bloquea (R-52) |
+
+Todo despacho de árbitro lleva foco y tope de tiempo: 60 min por defecto, 90 en producto de error costoso (R-24).
 
 ## Reglas
 
 1. **El modelo y el esfuerzo se escriben siempre** en el encargo y en el despacho (R-12). Omitirlos hace que el mecánico herede los del Jefe de pits, que son los más caros.
 2. **Antes del primer despacho** se comprueba que ninguna variable de entorno anule el enrutamiento (R-38). Ver la advertencia al final de este archivo.
 3. **Haiku solo cuando el encargo lo trae todo** (R-13). Si el mecánico tiene que interpretar, el modelo barato toma dos o tres veces más turnos y termina costando más: pesa más el número de turnos que el precio por token. En la duda, Sonnet.
-4. **Escalada** (R-27): un criterio que falla dos rondas seguidas pasa a un modelo un nivel superior, con enfoque distinto.
+4. **Escalada** (R-27): un criterio que falla dos rondas seguidas pasa a un modelo un nivel superior, con enfoque distinto y sin ampliar el alcance: sigue arreglando solo los NO PASA (R-55).
    - En el modo A, el Jefe de pits relanza el encargo con el nuevo modelo.
-   - En el modo B, el Jefe de pits le indica al usuario el modelo que debe poner en el selector de esa sesión.
+   - En el modo B, el Jefe de pits relanza la sesión con `start_session` y el modelo nuevo.
 5. **Árbitro en modelo distinto del constructor** cuando el error es costoso y el constructor no es Opus (R-36). Si el constructor es Opus, el árbitro también lo es: la independencia la da el contexto limpio, no el modelo.
 6. **La columna de esfuerzo es hipótesis.** Parte de una regla general: esfuerzo medio por defecto y alto para razonamiento profundo. El desglose por rol es propio y se calibra en el piloto midiendo rondas de auditoría por nivel.
    Sin ID en la sección 15 del diseño: es una nota de calibración, no una regla de comportamiento (decisión 2026-11-14).
@@ -33,12 +36,15 @@ Qué modelo y qué esfuerzo corre cada rol. Origen: sección 7 del diseño (`doc
 
 ## Modelos externos (modo E)
 
-**Verificada el 2026-11-21** en las páginas de precios de cada proveedor (R-50). Son los modelos de los planes gratis.
+**Verificada el 2026-11-21** (Codex y Antigravity) **y el 2026-11-27** (OpenCode) en las páginas de cada proveedor (R-50). Son los modelos de los planes gratis.
 
-| Herramienta | Dónde se ejecuta | Modelo del plan gratis | Razonamiento | Nivel de Pit Lane | Fuente |
-|---|---|---|---|---|---|
-| Codex | App de escritorio de ChatGPT. El plan Free no incluye el CLI ni la extensión del IDE | GPT-6 Luna, velocidad estándar ("subject to rollout") | High | Auxiliar o estándar ligero | developers.openai.com/codex/pricing |
-| Antigravity | App de Antigravity o su CLI | Gemini 3.8 Flash, cuota semanal | Medium (el que usó la prueba del 2026-11-21) | Auxiliar o estándar ligero | antigravity.google/pricing |
+| Herramienta | Dónde se ejecuta | Cómo abrirla en una carpeta | Modelo del plan gratis | Razonamiento | Nivel de Pit Lane | Fuente |
+|---|---|---|---|---|---|---|
+| Codex | App de escritorio de ChatGPT. El plan Free no incluye el CLI ni la extensión del IDE | [CONFIRMAR] el mantenedor anota el paso al probarla | GPT-6 Luna, velocidad estándar ("subject to rollout") | High | Auxiliar o estándar ligero | developers.openai.com/codex/pricing |
+| Antigravity | App de Antigravity o su CLI | [CONFIRMAR] el mantenedor anota el paso al probarla | Gemini 3.8 Flash, cuota semanal | Medium (el que usó la prueba del 2026-11-21) | Auxiliar o estándar ligero | antigravity.google/pricing |
+| OpenCode | Su CLI, en una terminal. Los modelos gratis solo funcionan dentro de OpenCode | En PowerShell: `cd "<ruta de la bahía>"; opencode` | DeepSeek V4.1 Flash Free, gratis por tiempo limitado; el proveedor declara retención cero y sin entrenamiento | No documentado: el ejecutor lo declara en "Avance" | Auxiliar o estándar ligero | opencode.ai/docs/zen (consultada en `orden-libro`, F18) |
+
+Si la columna "Cómo abrirla en una carpeta" dice [CONFIRMAR], el despacho lo avisa y el usuario confirma la carpeta con la respuesta de la IA al guardia del texto pegado (`references/plantillas.md`, sección 4).
 
 - **Nunca experto.** Un encargo externo es de nivel auxiliar (rutina con todo especificado) o **estándar ligero**: redactar o resumir con poco criterio y una sola fuente. Integrar varias fuentes, juzgar o diseñar se queda en Claude (R-13, R-47).
 - **Tabla con más de 30 días.** Antes de despachar, el Jefe de pits la verifica en la web. Si una fuente dice otra cosa, gana la fuente: lo anota en "Decisiones tomadas" del contrato, despacha con el valor verificado y le avisa al usuario para que el mantenedor ajuste esta tabla (R-50).

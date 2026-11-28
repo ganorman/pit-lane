@@ -1,6 +1,6 @@
 # Pit Lane — diseño
 
-**Versión 1.3 · noviembre 2026**
+**Versión 1.4 · noviembre 2026**
 Autor: Gerardo Alberto Norman, con Claude. Estado: v1 en uso. Este documento es la fuente de verdad del repo: si algo del repo lo contradice, gana este documento (AGENTS.md). Las decisiones fechadas que lo modificaron están en `docs/decisiones.md`.
 
 > **Nombre.** Pit Lane toma su nombre de la parada en pits de la Fórmula 1: un equipo de especialistas que trabaja en paralelo, cada uno en lo suyo, y nadie suelta el carro hasta que todo está verificado. El **Jefe de pits** planifica y coordina; los **mecánicos** ejecutan; el **árbitro** verifica.
@@ -12,6 +12,7 @@ Autor: Gerardo Alberto Norman, con Claude. Estado: v1 en uso. Este documento es 
 3. La ceremonia es proporcional: el tamaño de la tarea (S, M, L, XL) decide cuántas fases corren.
 4. Cabe en **2 skills, 7 agentes y 5 archivos de referencia**, y no depende de ningún plugin externo: el proceso para código y especificaciones de software es propio (sección 13).
 5. Desde la v1.3, un encargo de rutina puede ejecutarlo una IA de otro proveedor (modo E, sección 8); la integración y la auditoría siguen en Claude.
+6. Desde la v1.4, el trabajo no puede girar en el mismo sitio: los pendientes al tope no abren encargos sin el usuario (R-52), cada entregable tiene una clase con su listón (R-53), los criterios tienen método cerrado (R-54), hay topes de rondas por entregable y por trabajo (R-55), árbitros con foco y tiempo (R-24, R-56) y fechas con ruta crítica (R-57). Origen: el caso `orden-libro` (`docs/propuestas/2026-11-27-evaluacion-orden-libro.md`).
 
 ---
 
@@ -173,7 +174,7 @@ Reglas:
 | Modo | Qué es | Cuándo | Cómo se fija modelo y esfuerzo | Estado |
 |---|---|---|---|---|
 | **A. Subagentes** | Mecánicos dentro de la sesión del Jefe de pits | Encargos de menos de una hora; lectura y análisis; funciona también en el chat | Parámetros del despacho o definición del agente | **v1** |
-| **B. Sesiones paralelas** | Cada mecánico es una sesión completa de la pestaña Code; el Jefe de pits las lista, lee y les escribe | Trabajos largos; cuando quieres entrar a la sesión de un mecánico a corregir | Selector de cada sesión. La sesión la abres tú y pegas la línea de arranque | **v1** |
+| **B. Sesiones paralelas** | Cada mecánico es una sesión completa de la pestaña Code, que el Jefe de pits crea con `start_session`, lista, lee y a la que escribe | Encargos de más de una hora, que escriben en un sistema vivo, o cuando quieres entrar a la sesión de un mecánico | El Jefe de pits los fija al crear la sesión; si no puede, el selector de la sesión | **v1**; creación por el Jefe, **v1.4** |
 | **C. Projects** | Coordinador con hilos, en la nube o en tu equipo | Trabajo de días que debe seguir con el equipo apagado | Ajustes del proyecto | Por evaluar si tu cuenta lo tiene (H7) |
 | **D. Agent teams** | Líder con compañeros y lista de tareas compartida | — | Se nombra el modelo al crear cada compañero | Fuera: experimental, sin reanudación |
 | **E. Bahías externas** | Un encargo lo ejecuta una IA de otro proveedor (Codex, Antigravity) en una carpeta aislada del mismo proyecto; el Jefe de pits integra y audita en Claude | 3 o más encargos independientes y alguno de rutina, o probar una skill o un prompt en otro modelo (R-47) | Selector de la herramienta externa; el despacho los escribe (R-49) | **v1.3** |
@@ -206,12 +207,12 @@ Una carpeta por trabajo: la que indique el usuario o, si no indica ninguna, el d
     └── auditorias/           ← E01.md, E02.md… (la lleva el Jefe de pits en modos A y E y el mecánico en modo B), inventarios del modo E y coherencia.md (el Jefe de pits)
 ```
 
-- `estado.md` usa tres grupos: **trabajando**, **esperan tu decisión**, **terminados**.
+- `estado.md` usa cuatro grupos: **trabajando**, **esperan tu decisión**, **pendientes aceptados** (R-52) y **terminados**, con un contador de rondas, días y uso semanal en la cabecera (R-55, R-57).
 - Tras cualquier corte: el Jefe de pits lee `estado.md` y los encargos **antes** de confiar en lo que recuerda, y reanuda cada mecánico en su última línea de avance.
 - Cambio de un dato compartido: se edita `datos-maestros.md`, el Jefe de pits busca qué encargos lo citan y avisa solo a esos mecánicos.
 - Ajuste pequeño y localizado: se le pide directo al mecánico. Pasarlo por el Jefe de pits procesa el contexto dos veces.
 - **Quién escribe qué.** El mecánico actualiza "Estado", "Avance" y "Qué no funcionó" en su propio encargo. El Jefe de pits es el único que escribe `estado.md`, y lo hace leyendo los encargos.
-- **Cómo se entera el Jefe de pits de que un mecánico terminó.** En el modo A, el resultado vuelve solo. En el modo E, el usuario avisa "terminó E0x". En el modo B, el Jefe de pits pide el aviso de inactividad de la sesión de cada mecánico si la herramienta lo permite (H4); si no, relee los encargos cada vez que el usuario pide estado o avisa "terminó E0x".
+- **Cómo se entera el Jefe de pits de que un mecánico terminó.** En el modo A, el resultado vuelve solo. En el modo E, el usuario avisa "terminó E0x". En el modo B, la sesión que el Jefe de pits creó con `start_session` le avisa sola al terminar (H4); si la abrió el usuario a mano, el Jefe relee los encargos cada vez que el usuario pide estado o avisa "terminó E0x".
 - **Mecánico bloqueado o sin contexto.** El Jefe de pits resuelve con el contrato y los datos maestros si alcanza. Si no, pasa el encargo a "esperan tu decisión", detiene también los encargos que dependen de él y sigue despachando los independientes. Al resolverse, se relanza con el mismo modelo.
 
 ## 10. Verificación y auditoría
@@ -276,15 +277,15 @@ Las reglas que el repo implementa tienen un ID. La skill y los archivos de refer
 
 | ID | Regla | Sección |
 |---|---|---|
-| R-01 | Triage con seis señales; gana el nivel más alto; se declara en una línea vetable | 3 |
+| R-01 | Triage con seis señales; gana el nivel más alto; se declara en una línea vetable. Fuentes externas, duración de días o preguntas abiertas, cada una sola, llegan a L; XL exige además costo del error L o XL | 3 |
 | R-02 | Tamaño S: sin contrato; se hace y se dice qué se hizo | 3 |
 | R-03 | En M, L y XL nada se construye sin contrato aprobado | 1 |
 | R-04 | Ambigüedad crítica: hasta 4 preguntas con opción recomendada. Ambigüedad menor: decisión anotada | 16 |
 | R-05 | Listón binario, con método y evidencia; congelado al aprobarse | 5 |
 | R-06 | El contrato declara la frontera | 5 |
 | R-07 | Lo compartido vive en `datos-maestros.md`; los encargos lo citan, no lo copian | 1 |
-| R-08 | Una aprobación por tarea; dos en XL | 16 |
-| R-09 | Tras aprobar, solo cuatro causas detienen: irreversible, sensible, sale a terceros, plan roto | 1 |
+| R-08 | Una aprobación por tarea; dos en XL, salvo que el usuario pida una | 16 |
+| R-09 | Tras aprobar, solo cinco causas detienen: irreversible, sensible, sale a terceros, plan roto (incluido un tope de R-55) y abrir un encargo que no está en el plan aprobado | 1 |
 | R-10 | Un archivo por encargo, con la plantilla de la sección 6 | 6 |
 | R-11 | Cada encargo declara su superficie de escritura; paralelo solo sin solape | 1 |
 | R-12 | Cada encargo y cada despacho declaran modelo y esfuerzo | 7 |
@@ -293,23 +294,23 @@ Las reglas que el repo implementa tienen un ID. La skill y los archivos de refer
 | R-15 | Todo mecánico arranca con la línea estándar | 6 |
 | R-16 | El mecánico prueba sobre el archivo real y devuelve uno de cuatro estados en 15 líneas o menos | 6, 10 |
 | R-17 | El mecánico actualiza Estado, Avance y Qué no funcionó en su encargo | 9 |
-| R-18 | `estado.md` lo escribe solo el Jefe de pits, en tres grupos | 9 |
+| R-18 | `estado.md` lo escribe solo el Jefe de pits, en cuatro grupos, con el contador de R-55 | 9 |
 | R-19 | Mecánico bloqueado: el Jefe de pits resuelve o pasa a "esperan tu decisión"; se detienen sus dependientes; el resto sigue | 9 |
 | R-20 | Tras un corte, el Jefe de pits lee `estado.md` y los encargos antes de confiar en lo que recuerda | 9 |
 | R-21 | Cambio de un dato compartido: se edita `datos-maestros.md` y se avisa solo a quien lo cita | 9 |
 | R-22 | Ajuste pequeño y localizado: directo al mecánico | 9 |
 | R-23 | Revisión del plan con contexto limpio antes de aprobar: L, lector de ejecución; XL, los tres lectores | 3 |
-| R-24 | Auditoría con árbitro nuevo por ronda, sin el razonamiento del constructor, sobre todo el listón, máximo 3 rondas | 10, 16 |
+| R-24 | Auditoría con árbitro nuevo por ronda, sin el razonamiento del constructor, sobre todo el listón (en código, con el comando de regresión), máximo 3 rondas (2 en control); despacho con foco y tope de tiempo (60 min, 90 en producto de error costoso) | 10, 16 |
 | R-25 | Un árbitro que no corrió no cuenta como aprobación; un reintento | 10 |
 | R-26 | Sin subagentes: modo degradado, declarado como AUDITORÍA NO INDEPENDIENTE | 10 |
-| R-27 | Un criterio que falla dos rondas seguidas: cambio de enfoque y un nivel más de modelo | 7 |
+| R-27 | Un criterio que falla dos rondas seguidas: cambio de enfoque y un nivel más de modelo, sin ampliar el alcance | 7 |
 | R-28 | Una disputa exige evidencia que el árbitro pueda abrir; la resuelve un árbitro nuevo, el de la ronda siguiente o uno exprés | 10 |
 | R-29 | L y XL: un criterio de coherencia por cada dato maestro que aparece en más de un entregable | 10 |
-| R-30 | Freno: al 80 % de la ventana de 5 horas, o con la palabra "freno", no se despacha; cada mecánico escribe su avance y se detiene | 11 |
+| R-30 | Freno: al 80 % de la ventana de 5 horas o del límite semanal, o con la palabra "freno", no se despacha; cada mecánico escribe su avance y se detiene | 11 |
 | R-31 | El Jefe de pits no lee entregables completos; compacta solo al cambiar de fase y con el estado escrito | 11 |
 | R-32 | Cierre: entregables, resumen de auditoría y "revisa tú" (primero ESCALADOS y DEFECTUOSOS) | 12 |
 | R-33 | Aprendizaje: candidatos a norma con veredicto de cuatro salidas; aprueba el usuario | 12 |
-| R-34 | Si el entregable es código, instrucciones para otra IA o una especificación de software, el encargo sigue `references/software.md` | 13 |
+| R-34 | Si el entregable es código, instrucciones para otra IA o una especificación de software, el encargo sigue `references/software.md` (la herramienta de control, solo su sección 0) | 13 |
 | R-35 | NO VERIFICABLE bloquea igual que NO PASA, salvo que el contrato lo marque como revisión humana | 10 |
 | R-36 | Árbitro en modelo distinto del constructor cuando el error es costoso y el constructor no es Opus | 7 |
 | R-37 | El Jefe de pits no construye entregables de tamaño L ni XL; copiar la salida de una bahía al entregable es integrar, no construir (R-51) | 4 |
@@ -319,7 +320,7 @@ Las reglas que el repo implementa tienen un ID. La skill y los archivos de refer
 | R-41 | Una prueba que el árbitro no puede abrir se escala: NO PASA marcado ESCALADO, fuera del loop y de R-27, primero en "revisa tú" | 10 |
 | R-42 | Toda página web usada como fuente se guarda como archivo, con índice de URL y fecha, y el árbitro coteja contra la copia | 5, 10 |
 | R-43 | Corregir no es rellenar: nada se agrega solo para el revisor; en el plan y los encargos, el contexto que falta a un lector se agrega | 10 |
-| R-44 | Pre-vuelo del listón: el método de cada criterio se ejecuta una vez antes de aprobar; un ✘ cambia de método o pasa a revisión humana | 5, 10 |
+| R-44 | Pre-vuelo del listón: el método de cada criterio se ejecuta una vez antes de aprobar, y al escribir cada encargo para los criterios que se le suman; un ✘ cambia de método o pasa a revisión humana | 5, 10 |
 | R-45 | Un criterio que el árbitro marca DEFECTUOSO, con evidencia, sale del loop como un ESCALADO; solo el usuario lo cambia | 10 |
 | R-46 | Modo A: los fallos vuelven al mismo mecánico (se continúa su subagente); disputa exprés si lo único pendiente son disputas y el entregable no cambió | 8, 10 |
 | R-47 | Modo E solo con 3 o más encargos independientes y alguno de rutina, o para probar una skill o un prompt en otro modelo; el encargo declara `Ejecutor:` y el modelo y el razonamiento del proveedor | 6, 8 |
@@ -327,6 +328,14 @@ Las reglas que el repo implementa tienen un ID. La skill y los archivos de refer
 | R-49 | El despacho externo usa siempre el formato fijo de la plantilla, también para las correcciones | 8 |
 | R-50 | Tabla de modelos externos fechada; con más de 30 días se verifica en la web antes de despachar; un externo es auxiliar o estándar ligero, nunca experto | 7 |
 | R-51 | Con "terminó E0x": informe de "Avance", inventario comparado, `salida/` copiada al entregable y árbitro en Claude, que siempre corre en Claude | 8, 10 |
+| R-52 | Al tope o con observaciones, cada pendiente es (a) bloquea el producto o (b) no; los (b) van a "pendientes aceptados"; los (a) al usuario con el costo acumulado y tres opciones; un encargo derivado solo con su OK, una ronda y sin derivar otro | 10, 12 |
+| R-53 | Cada entregable tiene clase: producto, control o apoyo; el de control se audita con casos de aceptación cerrados, árbitro del producto que protege y 2 rondas; lo de fuera de la lista no bloquea | 5, 13 |
+| R-54 | Todo criterio tiene método cerrado (comando, lista finita de casos o cotejo); el árbitro no inventa otro: si no se puede ejecutar, DEFECTUOSO | 5, 10 |
+| R-55 | Presupuesto: rondas por entregable (3, derivados incluidos), rondas totales y horas por encargo; al tope, el Jefe de pits para; una ronda de corrección solo arregla los NO PASA | 5, 9 |
+| R-56 | En código, el Jefe de pits corre pruebas y regresión antes de lanzar un árbitro; si fallan, vuelve al mecánico sin gastar una ronda | 10 |
+| R-57 | Fecha fija: sección FECHAS y ruta crítica hacia atrás con consumo medido; si no cabe antes del freno, aviso el mismo día con tres opciones | 5, 11 |
+| R-58 | L y XL: 12 criterios de producto como máximo, más los B y los de coherencia | 5 |
+| R-59 | Datos personales por conector: se piden solo los campos necesarios; al cerrar, el mecánico lista dónde quedaron copias y el usuario borra las de la app con el comando que le da el Jefe de pits | 5, 12 |
 
 ## 16. Decisiones de diseño y sus porqués
 
@@ -365,7 +374,7 @@ Comprobado en la documentación oficial de Claude Code (code.claude.com, consult
 
 **Lo que puede anular el enrutamiento sin avisar.** La variable `CLAUDE_CODE_EFFORT_LEVEL` tiene prioridad sobre el esfuerzo de la invocación y sobre el de la definición del agente; si está fijada en `settings.json`, toda la columna de esfuerzo se ignora. Lo mismo pasa con el modelo si está fijada `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`, sola o junto con `CLAUDE_CODE_SUBAGENT_MODEL`. Por eso R-38 las comprueba antes del primer despacho.
 
-**Sesiones paralelas.** En la app de escritorio, Claude puede listar las otras sesiones de la pestaña Code, leer su actividad y enviarles mensajes; no está confirmado que pueda crearlas. La mensajería entre sesiones permite pedir un aviso cuando otra sesión de la misma máquina queda inactiva (`notify_when_idle`, v2.1.236 o posterior); no está confirmado entre sesiones de la app de escritorio (H4).
+**Sesiones paralelas.** En la app de escritorio, Claude puede crear sesiones de la pestaña Code (`start_session`), listarlas, leer su actividad y enviarles mensajes; la sesión creada avisa al terminar (confirmado en `orden-libro`, E04a, 2026-11-27). La mensajería entre sesiones permite pedir un aviso cuando otra sesión de la misma máquina queda inactiva (`notify_when_idle`, v2.1.236 o posterior); no está confirmado entre sesiones de la app de escritorio (H4).
 
 **Uso del plan.** El porcentaje de las ventanas de 5 horas y 7 días llega al script de status line, pero en el piloto la status line no corrió en la app de escritorio (H3 falló). La app sí expone el uso con `get_usage`, y el freno lo usa. En Projects, un hilo que alcanza el límite espera y continúa solo cuando se renueva.
 
@@ -447,7 +456,7 @@ Después vinieron el paso 11 (gauntlet V2.1), la revisión integral del 2026-11-
 | H1 | La tabla de esfuerzo es adecuada | Rondas de auditoría por encargo | Subir un nivel el esfuerzo del rol que más rondas necesite | Abierta: se calibra con el uso |
 | H2 | Haiku 5.5 acepta esfuerzo bajo y rinde en encargos de rutina | Un encargo de rutina | El mecánico auxiliar pasa a Sonnet, esfuerzo medio | Abierta |
 | H3 | El script de status line corre en la app de escritorio en Windows | Piloto | Freno manual | **Falló**: el freno lee el uso con `get_usage` (decisión 2026-11-14) |
-| H4 | En la app de escritorio el Jefe de pits puede leer y escribir a las sesiones de los mecánicos, y recibir el aviso cuando quedan inactivas | Uso en modo B | Solo modo A, más aviso manual del usuario ("terminó E0x") | Abierta |
+| H4 | En la app de escritorio el Jefe de pits puede leer y escribir a las sesiones de los mecánicos, y recibir el aviso cuando quedan inactivas | Uso en modo B | Solo modo A, más aviso manual del usuario ("terminó E0x") | Se cumple: el Jefe creó la sesión de E04a de `orden-libro` con `start_session`, que avisó al terminar (2026-11-27). Falta probar el árbitro lanzado desde la sesión del mecánico |
 | H5 | Una sola aprobación basta para tamaño L | Uso en L | Añadir la aprobación en dos tiempos también a L | Abierta; el piloto L corrió con una |
 | H6 | Tres lectores encuentran lo que importa sin una revisión en varias etapas | Comparar en un plan XL | Sumar un lector de estructura | Abierta |
 | H7 | Tu cuenta tiene Projects | Mirar la barra lateral de la pestaña Code | El modo C queda fuera | Abierta |
