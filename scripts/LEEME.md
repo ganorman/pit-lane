@@ -1,6 +1,6 @@
 # Freno de gasto de Pit Lane
 
-`uso-statusline.ps1` es un script de status line. Claude Code le pasa por la entrada estándar el JSON de la sesión; el script guarda el porcentaje de uso de las ventanas de 5 horas y 7 días en `~/.claude/pit-lane-uso.json` e imprime una línea corta (`5h: 42% | 7d: 7%`). El Jefe de pits lee ese archivo para aplicar el freno de gasto: al 80 % de la ventana de 5 horas no se despacha nada nuevo (R-30).
+`uso-statusline.ps1` es un script de status line. Claude Code le pasa por la entrada estándar el JSON de la sesión; el script guarda el porcentaje de uso de las ventanas de 5 horas y 7 días en `~/.claude/pit-lane-uso.json` e imprime una línea corta (`5h: 42% | 7d: 7%`). El Jefe de pits lee ese archivo para aplicar el freno de gasto: al 80 % de la ventana de 5 horas o de la de 7 días no se despacha nada nuevo (R-30), y con una fecha fija usa el de 7 días para la ruta crítica (R-57).
 
 Si faltan los campos `rate_limits` (por ejemplo, antes de la primera respuesta de la API), el script imprime guiones y no escribe el archivo. Si el JSON es inválido, tampoco falla.
 

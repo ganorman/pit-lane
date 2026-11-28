@@ -4,6 +4,20 @@ Proceso propio de Pit Lane para tres tipos de entregable: **código** (scripts, 
 
 El porqué de fondo: un documento se puede leer y juzgar; el código hay que ejecutarlo, y una especificación falla cuando alguien intenta construirla. Por eso cada parte pide evidencia que solo existe al ejecutar.
 
+Si el código es una **herramienta de control** (clase "control", R-53: solo sirve para verificar el producto), no aplica la sección 1 completa: aplica la sección 0.
+
+---
+
+## 0. Herramientas de control (R-53)
+
+1. **Casos de aceptación cerrados.** El contrato lista los casos: la identidad (comparar algo consigo mismo da "sin cambios"); un cambio legítimo de cada escritor o fuente conocida; un cambio prohibido de cada tipo, con todas las trampas de la FRONTERA; y cada modo de fallo ya visto, que se suma a la lista cuando aparece. De 3 a 5 criterios sobre esos casos.
+2. **Línea base verde y prueba en rojo de esos casos** (puntos 2 y 3 de la sección 1). Nada de mutantes ni cobertura, salvo que el contrato los liste uno por uno.
+3. **Comando de regresión.** El mecánico entrega un solo comando que corre todos los casos y sale con 0 si pasan. El Jefe de pits lo corre antes del árbitro (R-56) y el árbitro lo corre en vez de rehacer los casos a mano (R-24).
+4. **Árbitro y rondas.** Árbitro del mismo modelo que el del producto que la herramienta protege (R-36), tope de 2 rondas. Puede explorar fuera de la lista, pero lo que encuentre ahí no bloquea: va como pendiente a R-52, que decide con el usuario si es un riesgo para el producto.
+5. **Un criterio del producto nunca se aplica a la herramienta que lo mide.** A la herramienta se le piden sus casos de aceptación.
+
+*Por qué:* en `orden-libro` (2026-11), un comparador de capturas se auditó con el criterio del libro y con mutantes que inventaba cada árbitro: 5 encargos y 11 rondas sin que el libro avanzara. La herramienta tiene que dar bien los casos que van a ocurrir; si el árbitro encuentra otro que puede ocurrir y falla, lo decide quien conoce el riesgo.
+
 ---
 
 ## 1. Código
@@ -13,7 +27,7 @@ El porqué de fondo: un documento se puede leer y juzgar; el código hay que eje
 2. **Línea base verde.** Antes de cambiar nada, corre las pruebas que ya existen y anota el resultado en "Avance". Si ya fallaban, se anota cuáles: no son fallos del encargo. *Por qué:* sin línea base no se sabe si un fallo lo trajo el cambio o ya estaba.
 
 ### Construir: primero la prueba, después el código
-3. **Prueba que falla primero.** Por cada comportamiento que exige el listón, el mecánico escribe una prueba ejecutable, la corre y **ve que falla** por la razón esperada. Solo después escribe el código mínimo que la hace pasar, y la vuelve a correr. *Por qué:* una prueba que nunca falló no demuestra nada; puede pasar aunque el código no haga lo pedido.
+3. **Prueba que falla primero.** Por cada comportamiento que exige el listón, el mecánico escribe una prueba ejecutable, la corre y **ve que falla** por la razón esperada. Solo después escribe el código mínimo que la hace pasar, y la vuelve a correr. **Cómo se audita (R-54):** con el historial git o, sin git, con la corrida en rojo anotada en "Avance" junto con la lista de los cambios que la provocan; el árbitro puede reaplicar uno de esos cambios para confirmarla. No se audita con mutantes inventados por el árbitro: mutantes o cobertura, solo si el contrato los lista uno por uno. *Por qué:* una prueba que nunca falló no demuestra nada; puede pasar aunque el código no haga lo pedido.
 4. **Código sin prueba no entra.** Si escribió código antes de su prueba, lo descarta y empieza por la prueba. Excepción: lo que no se puede probar en ese entorno (macros de Office, VBA, integraciones sin entorno de prueba) va al listón como revisión humana (R-35).
 5. **Ordenar al final.** Con todas las pruebas en verde, puede reorganizar el código sin cambiar el comportamiento, y corre todo de nuevo.
 

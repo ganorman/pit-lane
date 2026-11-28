@@ -42,13 +42,13 @@ Abre una sesión nueva y comprueba que existen `/pit-lane:pit-lane`, `/pit-lane:
 2. **Triage.** El Jefe de pits responde con el tamaño y el motivo. Puedes vetarlo.
 3. **Contrato.** Lee INSTRUCCIONES ORIGINALES y el LISTÓN. Es tu único veto. Responde las preguntas críticas (máximo 4).
 4. **Plan** (L y XL). Revisa los encargos, modelos y esfuerzos.
-5. **Aprobación.** Aprueba contrato y plan en un bloque. En XL son dos aprobaciones. Queda `Aprobado: AAAA-MM-DD` y el listón se congela.
+5. **Aprobación.** Aprueba contrato y plan en un bloque. En XL son dos aprobaciones, salvo que pidas una sola. Queda `Aprobado: AAAA-MM-DD` y el listón se congela.
 6. **Ejecución.** Los mecánicos construyen y prueban. Devuelven un informe de 15 líneas.
-7. **Auditoría.** Un árbitro nuevo revisa cada encargo, con un máximo de 3 rondas. En L y XL hay además una auditoría de coherencia entre los entregables.
+7. **Auditoría.** Un árbitro nuevo revisa cada encargo, con un máximo de 3 rondas (2 si es una herramienta de control). Al tope, nada abre un encargo nuevo sin tu OK: te llegan los pendientes con lo que ya costaron (R-52). En L y XL hay además una auditoría de coherencia entre los entregables.
 8. **Cierre.** Recibes las rutas de los entregables, el resumen de auditoría y la lista "revisa tú".
 9. **Retomar tras un corte.** Pide: *"Lee `pit-lane/estado.md` y reanuda."*
 
-**Freno de gasto:** al 80 % de la ventana de 5 horas, o si dices "freno", no se despacha nada nuevo.
+**Freno de gasto:** al 80 % de la ventana de 5 horas o del límite semanal, o si dices "freno", no se despacha nada nuevo. Si el trabajo tiene una fecha fija, el Jefe de pits calcula la ruta hacia atrás y te avisa el mismo día si no cabe antes del freno (R-57).
 
 ## 5. Usarlo en otro proyecto
 
@@ -59,7 +59,7 @@ Abre una sesión nueva y comprueba que existen `/pit-lane:pit-lane`, `/pit-lane:
 4. Si un entregable es código o una especificación de software, el Jefe de pits aplica el proceso de `references/software.md`: no hace falta instalar nada más.
 
 **Otra IA como mecánico (modo E)**
-Si tienes Codex (app de escritorio de ChatGPT) o Antigravity, el Jefe de pits puede mandarles encargos de rutina. Arma una carpeta aislada por encargo (la bahía) y te da un bloque con la carpeta que debes abrir, el modelo, el texto que pegas y el aviso que le devuelves: *"terminó E03"*. Después comprueba qué archivos se tocaron, integra y audita en Claude. Pasos en `references/modos-de-ejecucion.md`.
+Si tienes Codex (app de escritorio de ChatGPT), Antigravity u OpenCode, el Jefe de pits puede mandarles encargos de rutina. Arma una carpeta aislada por encargo (la bahía) y te da un bloque con la carpeta en la que debes abrir la herramienta (y cómo hacerlo), el modelo, el texto que pegas y el aviso que le devuelves: *"terminó E03"*. Después comprueba qué archivos se tocaron, integra y audita en Claude. Pasos en `references/modos-de-ejecucion.md`.
 
 **Con otra IA (ChatGPT, Gemini, etc.) sin Claude**
 No tiene subagentes ni enrutamiento de modelos. Solo se traslada el método:

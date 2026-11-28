@@ -7,10 +7,10 @@ Cómo se lanzan los mecánicos. Origen: secciones 8, 9 y 10 del diseño (`docs/d
 | Modo | Qué es | Cuándo | Cómo se fija modelo y esfuerzo | Estado |
 |---|---|---|---|---|
 | **A. Subagentes** | Mecánicos dentro de la sesión del Jefe de pits | Encargos de menos de una hora; lectura y análisis; funciona también en el chat | Parámetros del despacho o definición del agente | **v1** |
-| **B. Sesiones paralelas** | Cada mecánico es una sesión completa de la pestaña Code; el Jefe de pits las lista, lee y les escribe | Trabajos largos; cuando quieres entrar a la sesión de un mecánico a corregir | Selector de cada sesión. La sesión la abres tú y pegas la línea de arranque | **v1** |
+| **B. Sesiones paralelas** | Cada mecánico es una sesión completa de la pestaña Code, que el Jefe de pits crea con `start_session`, lista, lee y a la que escribe | Encargos de más de una hora, que escriben en un sistema vivo, o cuando quieres entrar a la sesión de un mecánico | El Jefe de pits los fija al crear la sesión; si la herramienta no lo permite, el selector de la sesión | **v1**; creación por el Jefe, **v1.4** |
 | **C. Projects** | Coordinador con hilos, en la nube o en tu equipo | Trabajo de días que debe seguir con el equipo apagado | Ajustes del proyecto | Evaluar en el piloto si tu cuenta lo tiene |
 | **D. Agent teams** | Líder con compañeros y lista de tareas compartida | — | Se nombra el modelo al crear cada compañero | Fuera: experimental, sin reanudación |
-| **E. Bahías externas** | Un encargo lo ejecuta una IA de otro proveedor (Codex, Antigravity) en una carpeta aislada; el Jefe de pits integra y audita en Claude | 3 o más encargos independientes y alguno de rutina, o probar una skill o un prompt en otro modelo (R-47) | Selector de la herramienta externa; el modelo y el razonamiento van en el despacho (R-49, R-50) | **v1.3** |
+| **E. Bahías externas** | Un encargo lo ejecuta una IA de otro proveedor (Codex, Antigravity, OpenCode) en una carpeta aislada; el Jefe de pits integra y audita en Claude | 3 o más encargos independientes y alguno de rutina, o probar una skill o un prompt en otro modelo (R-47) | Selector de la herramienta externa; el modelo y el razonamiento van en el despacho (R-49, R-50) | **v1.3** |
 
 Los modos C y D no se usan en la v1. El modo C queda por evaluar (hipótesis H7: si tu cuenta tiene Projects); el D está fuera por ser experimental.
 
@@ -26,7 +26,9 @@ Los modos C y D no se usan en la v1. El modo C queda por evaluar (hipótesis H7:
 - Lectores y árbitros no cargan `CLAUDE.md` ni `AGENTS.md`: lo que necesiten de esas reglas va escrito en el contrato o en el encargo (R-40).
 - El Jefe de pits no construye entregables de tamaño L ni XL (R-37).
 - El Jefe de pits no lee entregables completos: los mecánicos devuelven 15 líneas o menos y una ruta (R-16, R-31).
-- Freno de gasto: al 80 % de la ventana de 5 horas, o con la palabra "freno", no se despacha nada nuevo; cada mecánico escribe su avance y se detiene (R-30).
+- Freno de gasto: al 80 % de la ventana de 5 horas o del límite semanal, o con la palabra "freno", no se despacha nada nuevo; cada mecánico escribe su avance y se detiene (R-30). Con una fecha fija, el aviso previo es el de R-57.
+- Despacho del árbitro: con foco (criterios que fallaron y lo que cambió) y tope de tiempo (60 min por defecto, 90 en producto de error costoso). En código, antes de lanzarlo, el Jefe de pits corre las pruebas y el comando de regresión; si fallan, el trabajo vuelve al mecánico sin gastar una ronda (R-24, R-56).
+- Una ronda de corrección arregla solo los NO PASA. Al tope, o con un encargo aprobado con observaciones, los pendientes se clasifican con R-52: ningún encargo nuevo sin el OK del usuario.
 
 ---
 
@@ -39,10 +41,10 @@ Cumple el requisito de que el Jefe de pits despache tras la aprobación del usua
 3. Comprueba que ninguna variable de entorno anule el enrutamiento (R-38).
 4. Lanza los mecánicos por oleadas de hasta 2 (R-14), como subagentes, con el agente que corresponda según la tabla de enrutamiento (`pit-lane:mecanico`, `pit-lane:mecanico-experto` o `pit-lane:mecanico-auxiliar`) y con el modelo y el esfuerzo del plan escritos en el despacho (R-12). El despacho contiene la línea de arranque (R-15).
 5. Cada mecánico construye, prueba sobre el archivo real y devuelve uno de los cuatro estados más "auditoría: pendiente", en 15 líneas o menos (R-16).
-6. Por cada encargo, el Jefe de pits lanza `pit-lane:arbitro` con el modelo y el esfuerzo de la línea "Árbitro:" del encargo, lleva la bitácora, devuelve los fallos al mecánico y repite hasta aprobar o llegar a 3 rondas (R-24, R-39; ver "Quién lanza cada auditoría").
+6. Por cada encargo, el Jefe de pits lanza `pit-lane:arbitro` con el modelo y el esfuerzo de la línea "Árbitro:" del encargo, lleva la bitácora, devuelve los fallos al mecánico y repite hasta aprobar o llegar a 3 rondas (2 en control, R-53; al tope, R-52) (R-24, R-39; ver "Quién lanza cada auditoría").
    - **Los fallos van al mismo mecánico** (R-46): el Jefe de pits continúa el subagente que construyó, con SendMessage y el ID del agente, y le pasa la tabla de fallos. El mecánico conserva lo que ya leyó y probó, así que no vuelve a empezar de cero. Solo se lanza un mecánico nuevo si el anterior ya no responde o si R-27 obliga a subir de modelo; ese mecánico nuevo retoma desde "Avance" (R-17, R-20).
    - **El árbitro, en cambio, es nuevo en cada ronda** (R-24): la independencia la necesita quien juzga, no quien corrige.
-   - **Disputa exprés** (R-46): si lo único pendiente son disputas y el entregable no cambió desde la ronda auditada, el Jefe de pits lanza un árbitro nuevo solo para los criterios disputados. No es una ronda completa ni consume una de las 3. Si el entregable cambió, la ronda siguiente es completa, como siempre.
+   - **Disputa exprés** (R-46): si lo único pendiente son disputas y el entregable no cambió desde la ronda auditada, el Jefe de pits lanza un árbitro nuevo solo para los criterios disputados. No es una ronda completa ni consume una ronda. Si el entregable cambió, la ronda siguiente es completa, como siempre.
 7. El Jefe de pits actualiza `estado.md` leyendo los encargos (R-18).
 
 **Escalada en el modo A** (R-27): si un criterio falla dos rondas seguidas, el Jefe de pits relanza el encargo con el modelo de un nivel superior y un enfoque distinto. Aquí sí se lanza un mecánico nuevo, porque cambia el modelo.
@@ -55,20 +57,17 @@ Cumple el requisito de que el Jefe de pits despache tras la aprobación del usua
 
 ## Modo B — Sesiones paralelas
 
-Cumple el requisito solo a medias: las sesiones las abre el usuario, con instrucciones exactas del Jefe de pits. No se confirmó que Claude pueda crear sesiones en la app de escritorio.
+En la app de escritorio, el Jefe de pits crea la sesión de cada mecánico con `start_session`, recibe el aviso cuando termina y le escribe con `SendMessage` (H4 se cumple: encargo E04a de `orden-libro`, 2026-11-27). Es el modo preferido para encargos de más de una hora o que escriben en un sistema vivo, porque el trabajo no gasta el contexto del Jefe de pits.
 
 1. El usuario aprueba contrato, plan y enrutamiento (R-08).
 2. El Jefe de pits escribe `contrato.md`, `datos-maestros.md` y los archivos de encargo (R-10), y comprueba las variables de entorno (R-38).
-3. Para cada mecánico de la oleada (hasta 2, R-14), el Jefe de pits le da al usuario cuatro cosas: el **nombre de la sesión**, el **modelo**, el **esfuerzo** y la **línea de arranque** con la ruta del encargo (R-12, R-15).
-4. El usuario abre cada sesión de la pestaña Code, pone el modelo y el esfuerzo en su selector y pega la línea de arranque.
-5. Cada mecánico construye y prueba como en el modo A, pero pasa él mismo el loop de `pit-lane:gauntlet`: lanza `pit-lane:arbitro` con el modelo y el esfuerzo de la línea "Árbitro:" de su encargo y lleva su bitácora (R-39). Devuelve el estado y el resultado de la auditoría en 15 líneas o menos (R-16).
-6. El Jefe de pits lista las sesiones, lee su actividad y les escribe cuando haga falta.
+3. Para cada mecánico de la oleada (hasta 2, R-14), el Jefe de pits crea la sesión con `start_session`: un nombre corto con el ID del encargo, el modelo y el esfuerzo del encargo (R-12) y la línea de arranque como tarea (R-15). Si la herramienta no está disponible o no deja fijar modelo y esfuerzo, le da al usuario esas cuatro cosas para que abra la sesión a mano, ponga el modelo y el esfuerzo en el selector y pegue la línea de arranque.
+4. Cada mecánico construye y prueba como en el modo A, pero pasa él mismo el loop de `pit-lane:gauntlet`: lanza `pit-lane:arbitro` con el modelo y el esfuerzo de la línea "Árbitro:" de su encargo, con foco y tope de tiempo (R-24), y lleva su bitácora (R-39). Antes de lanzarlo corre sus pruebas y el comando de regresión (R-56). Devuelve el estado y el resultado de la auditoría en 15 líneas o menos (R-16).
+5. El Jefe de pits lista las sesiones, lee su actividad y les escribe con `SendMessage` cuando haga falta. Que el árbitro lo lance la sesión del mecánico falta probarlo en un encargo real; si no puede, devuelve "auditoría: pendiente" y lo lanza el Jefe de pits (R-39).
 
-**Escalada en el modo B** (R-27): el Jefe de pits le indica al usuario el modelo que debe poner en el selector de esa sesión.
+**Escalada en el modo B** (R-27): el Jefe de pits relanza el encargo en una sesión nueva con `start_session` y el modelo de un nivel más; la sesión nueva retoma desde "Avance" (R-17, R-20).
 
-**Cómo se entera el Jefe de pits de que un mecánico terminó:**
-- Pide el aviso de inactividad de la sesión de cada mecánico, si la herramienta lo permite (`notify_when_idle`; hipótesis H4: no se confirmó que esté disponible entre sesiones de la app de escritorio).
-- Si no se puede, relee los encargos cada vez que el usuario pide estado o avisa "terminó E0x".
+**Cómo se entera el Jefe de pits de que un mecánico terminó:** la sesión creada con `start_session` le avisa sola al terminar su turno. Si la sesión la abrió el usuario a mano, relee los encargos cada vez que el usuario pide estado o avisa "terminó E0x".
 
 **Ajuste pequeño y localizado:** se le pide directo al mecánico (R-22). Pasarlo por el Jefe de pits procesa el contexto dos veces.
 
@@ -109,7 +108,7 @@ Una carpeta por encargo externo: `<carpeta del trabajo>\pit-lane\bahias\E0x-<her
 
 ### Despachar (R-49)
 
-El Jefe de pits le da al usuario un bloque por encargo, con la plantilla de `references/plantillas.md`, sección 4: ID, herramienta, modelo y razonamiento; la ruta absoluta de la bahía; el texto que se pega; y el aviso de fin. El usuario abre la herramienta en esa carpeta, pone el modelo y el razonamiento en su selector y pega el texto. Cada despacho cuenta para los topes de R-14 hasta que se integra.
+El Jefe de pits le da al usuario un bloque por encargo, con la plantilla de `references/plantillas.md`, sección 4: ID, herramienta, modelo y razonamiento; la ruta absoluta de la bahía y el paso exacto para abrir la herramienta **dentro** de ella (columna "Cómo abrirla en una carpeta" de `references/enrutamiento.md`); el texto que se pega, con el guardia de la carpeta; y el aviso de fin. El usuario abre la herramienta en esa carpeta, pone el modelo y el razonamiento en su selector y pega el texto. Si la IA responde que no ve `AGENTS.md` ni `ENCARGO.md`, el usuario la cierra y la vuelve a abrir en la bahía. Cada despacho cuenta para los topes de R-14 hasta que se integra.
 
 ### Aviso de fin
 
@@ -158,7 +157,7 @@ El Jefe de pits lanza `pit-lane:arbitro` **en Claude**, sobre el entregable inte
 
 - En modo A el Jefe de pits lanza siempre los árbitros: no se cuenta con que un subagente lance a otro (hipótesis H10, decisión 2026-11-14). En modo B, si un mecánico no puede lanzar subagentes, devuelve "auditoría: pendiente" y la lanza el Jefe de pits (R-39).
 - La auditoría de coherencia lleva un criterio por cada dato maestro que aparece en más de un entregable (R-29).
-- Un árbitro nuevo por ronda, sin el razonamiento del constructor, sobre todo el listón, máximo 3 rondas (R-24).
+- Un árbitro nuevo por ronda, sin el razonamiento del constructor, sobre todo el listón, con foco y tope de tiempo, máximo 3 rondas (2 en control, R-53); al tope, R-52 (R-24).
 - Un árbitro que falló o no corrió se reintenta una vez; si vuelve a fallar se registra "no ejecutado", nunca "sin hallazgos" (R-25).
 - Sin subagentes (por ejemplo, en un chat que no los tenga): modo degradado de gauntlet, y el resumen empieza con **AUDITORÍA NO INDEPENDIENTE** (R-26).
 

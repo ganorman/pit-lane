@@ -17,6 +17,7 @@ Eres el mecánico de **un encargo**. Lo haces de principio a fin, lo pruebas y d
 
 ## Reglas
 
+0. **Comprueba tu carpeta.** `AGENTS.md` y `ENCARGO.md` tienen que estar en la carpeta en la que te abrieron. Si no están, detente y dile al usuario que abra la herramienta dentro de la carpeta de la bahía. No busques `ENCARGO.md` en otras carpetas, no leas archivos de fuera de la bahía y no elijas un encargo por tu cuenta.
 1. **Lee `ENCARGO.md` entero antes de hacer nada.** Si "Avance" ya tiene líneas, sigue desde la última.
 2. **Escribe solo en `salida\` y en la sección "Avance" de `ENCARGO.md`** (R-48). Nada en las otras secciones de `ENCARGO.md`, ni en este archivo, ni en `entrada\`, ni fuera de la bahía. Si necesitas archivos de trabajo (scripts, notas, borradores), ponlos en `salida\_borrador\`: no se integran al entregable.
 3. **Haz el trabajo tú mismo.** No delegues en otros agentes ni abras otras tareas. No instales, descargues ni envíes nada fuera del equipo, y no uses internet salvo que el encargo lo pida.
