@@ -16,6 +16,7 @@ pit-lane/
 ├── .claude-plugin/plugin.json
 ├── skills/
 │   ├── pit-lane/SKILL.md       el Jefe de pits: fases F0 a F6
+│   ├── delegar/SKILL.md        delegar a una IA externa: bahía, despacho, integración y auditoría
 │   └── gauntlet/               contrato, loop de auditoría, verificación por tipo
 ├── agents/                     mecánicos (3), lectores (3) y árbitro (envoltorio)
 ├── references/                 plantillas, enrutamiento, modos, software, perfiles y adaptador de Claude
@@ -26,23 +27,24 @@ pit-lane/
 | Pieza | Para qué |
 |---|---|
 | `skills/pit-lane/SKILL.md` | El flujo F0 a F6. Cita cada regla por ID y remite a `references/` para el detalle |
+| `skills/delegar/SKILL.md` | La delegación a otra IA (modo E o tarea suelta). Es lo único que tiene los pasos de la bahía |
 | `skills/gauntlet/` | La auditoría. Es lo único que contiene la verificación por tipo y `verificar_office.py` |
-| `references/` | El detalle que la skill no repite: plantillas, tabla de enrutamiento, pasos de los modos A, B, C y E y la delegación, instrucciones del mecánico externo, proceso de software, perfiles por tipo de entregable y el adaptador con los nombres propios de Claude Code |
+| `references/` | El detalle que la skill no repite: plantillas, tabla de enrutamiento, coordinación de los modos A, B, C y E, instrucciones del mecánico externo, proceso de software, perfiles por tipo de entregable y el adaptador con los nombres propios de Claude Code |
 | `agents/` | Un archivo por agente; `model` y `effort` del frontmatter según la sección 18 del diseño |
 | `scripts/` | `uso-statusline.ps1` escribe el porcentaje de uso en `~/.claude/pit-lane-uso.json`; `chequeo-repo.py` comprueba la coherencia del repo |
 | `docs/decisiones.md` | Registro de decisiones, una por línea, con fecha |
 
-**Nombres una vez cargado:** todo lleva el prefijo del plugin. Las skills son `/pit-lane:pit-lane` y `/pit-lane:gauntlet`. Los agentes son `pit-lane:mecanico`, `pit-lane:mecanico-experto`, `pit-lane:mecanico-auxiliar`, `pit-lane:lector-ingenuo`, `pit-lane:lector-critico`, `pit-lane:lector-ejecucion` y `pit-lane:arbitro`.
+**Nombres una vez cargado:** todo lleva el prefijo del plugin. Las skills son `/pit-lane:pit-lane`, `/pit-lane:gauntlet` y `/pit-lane:delegar`. Los agentes son `pit-lane:mecanico`, `pit-lane:mecanico-experto`, `pit-lane:mecanico-auxiliar`, `pit-lane:lector-ingenuo`, `pit-lane:lector-critico`, `pit-lane:lector-ejecucion` y `pit-lane:arbitro`.
 
 ## Cómo se trabaja en este repo
 
 ### Reglas de contenido
 
-1. **Reglas con ID.** Las reglas del sistema son R-01 a R-63 (sección 15 del diseño). Toda regla que aparece en la skill, en `references/` o en un agente lleva su ID, por ejemplo "(R-12)". No se inventan reglas: si falta algo, se marca **[CONFIRMAR]** y se lleva a `docs/decisiones.md` como pendiente del mantenedor.
+1. **Reglas con ID.** Las reglas del sistema son R-01 a R-63, con R-47 retirada (sección 15 del diseño). Toda regla que aparece en la skill, en `references/` o en un agente lleva su ID, por ejemplo "(R-12)". No se inventan reglas: si falta algo, se marca **[CONFIRMAR]** y se lleva a `docs/decisiones.md` como pendiente del mantenedor.
 2. **Sin duplicados.** Cada contenido vive en un solo archivo y los demás remiten a él. La verificación por tipo y el resumen de auditoría son de `skills/gauntlet/`; las plantillas y la tabla de enrutamiento, de `references/`.
 3. **Prefijo siempre.** Ninguna skill ni agente nombra a un agente ni a la skill gauntlet sin el prefijo `pit-lane:`. Excepciones: el campo `name` del frontmatter, las rutas de archivo y el contenido original de `skills/gauntlet/`.
 4. **`skills/gauntlet/` no se reescribe.** Es la skill del mantenedor con los ajustes registrados en `docs/decisiones.md` (paso 2, paso 10, V2.1 y las revisiones de noviembre de 2026). Cualquier otro cambio necesita su aprobación. Es la única fuente de gauntlet: la copia de la cuenta de claude.ai se exporta desde aquí.
-5. **Límites de tamaño.** `skills/pit-lane/SKILL.md`, menos de 250 líneas; este archivo, menos de 100.
+5. **Límites de tamaño.** `skills/pit-lane/SKILL.md` y `skills/delegar/SKILL.md`, menos de 250 líneas; este archivo, menos de 100.
 6. **Idioma.** Español latinoamericano, con los términos técnicos en inglés. `LICENSE`, `NOTICE`, las claves de JSON y frontmatter, los nombres de archivo y el código quedan fuera de esta regla.
 7. **Texto propio y autosuficiente.** Todo se escribe de cero y sin citar otras metodologías ni depender de plugins externos. Si hace falta una práctica que el repo no tiene, se integra con texto propio.
 
@@ -70,7 +72,7 @@ La v1 se construyó en los pasos 0 a 10 (resumen en la sección 19 del diseño),
 claude plugin validate .
 ```
 
-En una sesión nueva de la app de escritorio deben aparecer `/pit-lane:pit-lane` y los 7 agentes con prefijo. Si no cargan, la alternativa es declarar la carpeta en `CLAUDE_CODE_PLUGIN_DIRS`, solo con la aprobación del mantenedor (hipótesis H9).
+En una sesión nueva de la app de escritorio deben aparecer `/pit-lane:pit-lane`, `/pit-lane:delegar` y los 7 agentes con prefijo. Si no cargan, la alternativa es declarar la carpeta en `CLAUDE_CODE_PLUGIN_DIRS`, solo con la aprobación del mantenedor (hipótesis H9).
 
 ### Hipótesis abiertas
 

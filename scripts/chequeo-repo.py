@@ -39,24 +39,28 @@ diseno = leer("docs/diseno.md")
 # 1 y 2. Reglas
 seccion15 = diseno.split("## 15.")[1].split("## 16.")[0]
 reglas = sorted(set(re.findall(r"^\| (R-\d\d) \|", seccion15, re.M)))
+retiradas = set(re.findall(r"^\| (R-\d\d) \| Retirada", seccion15, re.M))
 if not reglas:
     errores.append("No encontré la tabla de reglas en la sección 15 del diseño.")
-donde_se_aplican = archivos("skills/pit-lane/SKILL.md", "references/*.md", "agents/*.md", "skills/gauntlet/**/*.md")
+donde_se_aplican = archivos("skills/**/*.md", "references/*.md", "agents/*.md")
 texto_aplicado = "\n".join(p.read_text(encoding="utf-8") for p in donde_se_aplican)
-for regla in reglas:
+for regla in sorted(set(reglas) - retiradas):
     if not re.search(re.escape(regla) + r"(?!\d)", texto_aplicado):
         errores.append(f"{regla} está en la sección 15 del diseño pero no en la skill, references/ ni agents/.")
 
 conocidas = set(reglas)
 for ruta in archivos("skills/**/*.md", "references/*.md", "agents/*.md", "docs/manual-de-uso.md", "README.md", "AGENTS.md", "docs/diseno.md"):
-    for regla in set(re.findall(r"R-\d\d(?!\d)", ruta.read_text(encoding="utf-8"))):
-        if regla not in conocidas:
-            errores.append(f"{ruta.relative_to(RAIZ)} cita {regla}, que no existe en la sección 15.")
+    for linea in ruta.read_text(encoding="utf-8").splitlines():
+        for regla in set(re.findall(r"R-\d\d(?!\d)", linea)):
+            if regla not in conocidas:
+                errores.append(f"{ruta.relative_to(RAIZ)} cita {regla}, que no existe en la sección 15.")
+            elif regla in retiradas and "retirad" not in linea.lower() and "absorb" not in linea:
+                errores.append(f"{ruta.relative_to(RAIZ)} cita {regla}, que está retirada.")
 
 # 3. Prefijo
 nombres = r"(mecanico|mecanico-experto|mecanico-auxiliar|lector-ingenuo|lector-critico|lector-ejecucion|arbitro|gauntlet)"
 sin_prefijo = re.compile(r"`" + nombres + r"`")
-for ruta in archivos("skills/pit-lane/SKILL.md", "references/*.md", "agents/*.md"):
+for ruta in archivos("skills/pit-lane/SKILL.md", "skills/delegar/SKILL.md", "references/*.md", "agents/*.md"):
     for n, linea in enumerate(ruta.read_text(encoding="utf-8").splitlines(), 1):
         if linea.startswith("name:") or "sin prefijo" in linea or "sin el prefijo" in linea:
             continue  # el campo name y las advertencias que nombran la forma prohibida
@@ -100,7 +104,7 @@ for ruta in archivos("skills/**/*.md", "references/*.md", "agents/*.md"):
         if "[CONFIRMAR]" in linea:
             avisos.append(f"{ruta.relative_to(RAIZ)}:{n} tiene [CONFIRMAR].")
 
-print(f"Pit Lane {version} · {len(reglas)} reglas en la sección 15")
+print(f"Pit Lane {version} · {len(reglas) - len(retiradas)} reglas activas en la sección 15 ({len(retiradas)} retiradas)")
 for aviso in avisos:
     print("AVISO  ", aviso)
 for error in errores:
