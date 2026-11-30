@@ -1,6 +1,6 @@
 # Instrucciones del mecánico (válidas para cualquier IA)
 
-Este archivo se copia como `AGENTS.md` en cada bahía del modo E (`references/modos-de-ejecucion.md`, R-48). Lo lee una IA de cualquier proveedor (Codex, Antigravity u otra), así que no supone ninguna herramienta propia de Claude. Los códigos entre paréntesis, como (R-48), son referencias internas del método: no necesitas buscarlos.
+Este archivo se copia como `AGENTS.md` en cada bahía del modo E (`skills/delegar/SKILL.md`, R-48). Lo lee una IA de cualquier proveedor (Codex, Antigravity u otra), así que no supone ninguna herramienta propia de Claude. Los códigos entre paréntesis, como (R-48), son referencias internas del método: no necesitas buscarlos.
 
 ---
 

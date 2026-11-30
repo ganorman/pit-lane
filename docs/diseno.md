@@ -1,6 +1,6 @@
 # Pit Lane — diseño
 
-**Versión 1.5 · noviembre 2026**
+**Versión 1.6 · noviembre 2026**
 Autor: Gerardo Alberto Norman, con Claude. Estado: v1 en uso. Este documento es la fuente de verdad del repo: si algo del repo lo contradice, gana este documento (AGENTS.md). Las decisiones fechadas que lo modificaron están en `docs/decisiones.md`.
 
 > **Nombre.** Pit Lane toma su nombre de la parada en pits de la Fórmula 1: un equipo de especialistas que trabaja en paralelo, cada uno en lo suyo, y nadie suelta el carro hasta que todo está verificado. El **Jefe de pits** planifica y coordina; los **mecánicos** ejecutan; el **árbitro** verifica.
@@ -10,10 +10,11 @@ Autor: Gerardo Alberto Norman, con Claude. Estado: v1 en uso. Este documento es 
 1. Pit Lane es una forma de trabajar con Claude en trabajos serios: primero un contrato con un listón verificable, después el trabajo repartido en encargos que corren en paralelo, y al final una auditoría hecha por alguien que no construyó.
 2. Ataca dos fallos: declarar "listo" sin que nadie ajeno lo haya verificado sobre el archivo real, y gastar el modelo más caro en trabajo que no lo necesita.
 3. La ceremonia es proporcional: el tamaño de la tarea (S, M, L, XL) decide cuántas fases corren.
-4. Cabe en **2 skills, 7 agentes y 7 archivos de referencia**, y no depende de ningún plugin externo: el proceso para código y especificaciones de software es propio (sección 13).
+4. Cabe en **3 skills, 7 agentes y 7 archivos de referencia**, y no depende de ningún plugin externo: el proceso para código y especificaciones de software es propio (sección 13).
 5. Desde la v1.3, un encargo de rutina puede ejecutarlo una IA de otro proveedor (modo E, sección 8); la integración y la auditoría siguen en Claude.
 6. Desde la v1.4, el trabajo no puede girar en el mismo sitio: los pendientes al tope no abren encargos sin el usuario (R-52), cada entregable tiene una clase con su listón (R-53), los criterios tienen método cerrado (R-54), hay topes de rondas por entregable y por trabajo (R-55), árbitros con foco y tiempo (R-24, R-56) y fechas con ruta crítica (R-57). Origen: el caso `orden-libro` (`docs/propuestas/2026-11-27-evaluacion-orden-libro.md`).
 7. Desde la v1.5: el usuario decide qué encargos delega a una IA externa (R-60); el modo C corre el método sobre Projects (R-61); dos criterios que se contradicen salen del loop (R-62); cada entregable arranca de un perfil por tipo (R-63); los criterios prefieren cotejar con un dato externo (R-54); el lector de ejecución mira la simplicidad (R-23); el aprendizaje se escribe como patrón (R-33); los nombres propios de Claude Code viven en un adaptador. Origen: la evaluación comparativa del 2026-11-30 (`docs/decisiones.md`).
+8. Desde la v1.6, la delegación tiene su propia skill, `pit-lane:delegar`: sirve dentro de un trabajo de Pit Lane y también para una tarea suelta, con un mini contrato y la auditoría en Claude. R-47 se absorbe en R-60.
 
 ---
 
@@ -201,7 +202,7 @@ Reglas:
 | **B. Sesiones paralelas** | Cada mecánico es una sesión completa de la pestaña Code, que el Jefe de pits crea con `start_session`, lista, lee y a la que escribe | Encargos de más de una hora, que escriben en un sistema vivo, o cuando quieres entrar a la sesión de un mecánico | El Jefe de pits los fija al crear la sesión; si no puede, el selector de la sesión | **v1**; creación por el Jefe, **v1.4** |
 | **C. Projects** | El Jefe de pits es el coordinador de un proyecto y cada mecánico es un hilo, en la nube o en el equipo del usuario | Trabajos de horas o días con varios encargos, que el usuario quiere seguir desde el móvil o con el equipo apagado (R-61) | Thread model y Thread effort del proyecto; un encargo distinto lo pide en su tarea | **v1.5**, sin piloto (H13 a H17) |
 | **D. Agent teams** | Líder con compañeros y lista de tareas compartida | — | Se nombra el modelo al crear cada compañero | Fuera: experimental, sin reanudación |
-| **E. Bahías externas** | Un encargo lo ejecuta una IA de otro proveedor (Codex, Antigravity, OpenCode) en una carpeta aislada del mismo proyecto; el Jefe de pits integra y audita en Claude | Los encargos delegables que el usuario elige delegar (R-60); conviene más con 3 o más independientes (R-47) | Selector de la herramienta externa; el despacho los escribe (R-49) | **v1.3**; a elección del usuario, **v1.5** |
+| **E. Bahías externas** | Un encargo lo ejecuta una IA de otro proveedor (Codex, Antigravity, OpenCode) en una carpeta aislada del mismo proyecto; el Jefe de pits integra y audita en Claude | Los encargos delegables que el usuario elige delegar (R-60); pasos en `pit-lane:delegar` | Selector de la herramienta externa; el despacho los escribe (R-49) | **v1.3**; a elección del usuario, **v1.5** |
 
 **Cuánto cumple cada modo el requisito de que el Jefe de pits despache tras tu aprobación:**
 - **Modo A: lo cumple.** El Jefe de pits lanza los mecánicos con el modelo y el esfuerzo del plan.
@@ -215,7 +216,7 @@ Reglas:
 - **Freno:** al 80 %, ningún hilo nuevo y cada hilo escribe su avance; si los hilos no leen el uso, el usuario pausa el proyecto.
 - **Memoria:** la del proyecto guarda hechos; las normas aprobadas van a las instrucciones (R-33).
 
-**Modo E en breve** (pasos en `references/modos-de-ejecucion.md`):
+**Modo E en breve** (pasos en `skills/delegar/SKILL.md`, la skill `pit-lane:delegar`; lo de coordinación, en `references/modos-de-ejecucion.md`):
 - **Delegación** (R-60): el PLAN marca cada encargo como delegable o no; al aprobar, el usuario elige cuáles delega. Solo esos van a una bahía; en M, la pregunta va con el contrato.
 - **Bahía** (R-48): `pit-lane/bahias/E0x-<herramienta>/` con `AGENTS.md` (copia de `references/mecanico-externo.md`, instrucciones válidas para cualquier IA, sin subagentes ni reglas de Claude), `ENCARGO.md` (copia del encargo; el ejecutor solo escribe en "Avance"), `entrada/` (copias de solo lectura) y `salida/` (lo único escribible). Si el proyecto usa git, la bahía puede ser un worktree. Antes de despachar, el Jefe de pits toma un inventario con el hash de cada archivo de la carpeta del trabajo. Desde la v1.5, si la herramienta ofrece limitar la escritura a la carpeta abierta, el despacho pide activarlo.
 - **Despacho** (R-49): un bloque fijo por encargo, con ID, herramienta, modelo y razonamiento; la carpeta; el texto que se pega, y el aviso "terminó E0x". Una corrección vuelve con el mismo formato. Desde la v1.4 incluye el paso exacto para abrir la herramienta en la bahía (tabla de modelos externos) y el guardia de carpeta en el texto que se pega.
@@ -365,7 +366,7 @@ Las reglas que el repo implementa tienen un ID. La skill y los archivos de refer
 | R-44 | Pre-vuelo del listón: el método de cada criterio se ejecuta una vez antes de aprobar, y al escribir cada encargo para los criterios que se le suman; un ✘ cambia de método o pasa a revisión humana | 5, 10 |
 | R-45 | Un criterio que el árbitro marca DEFECTUOSO, con evidencia, sale del loop como un ESCALADO; solo el usuario lo cambia | 10 |
 | R-46 | Modo A: los fallos vuelven al mismo mecánico (se continúa su subagente); disputa exprés si lo único pendiente son disputas y el entregable no cambió | 8, 10 |
-| R-47 | Delegar conviene más con 3 o más encargos independientes y alguno de rutina, o para probar una skill o un prompt en otro modelo; fuera de eso el Jefe de pits lo advierte, pero no lo impide (R-60). El encargo delegado declara `Ejecutor:` y el modelo y el razonamiento del proveedor | 6, 8 |
+| R-47 | Retirada en la v1.6: su contenido (cuándo conviene delegar, como aviso que no impide) pasó a R-60 | 8 |
 | R-48 | Bahía por encargo externo: `AGENTS.md` (copia de `references/mecanico-externo.md`), `ENCARGO.md`, `entrada/` de solo lectura y `salida/`; el ejecutor escribe solo en `salida/` y en "Avance"; inventario antes de despachar; si la herramienta permite limitar la escritura a la carpeta, el despacho pide activarlo | 8, 9 |
 | R-49 | El despacho externo usa siempre el formato fijo de la plantilla, también para las correcciones | 8 |
 | R-50 | Tabla de modelos externos fechada; con más de 30 días se verifica en la web antes de despachar; un externo es auxiliar o estándar ligero, nunca experto | 7 |
@@ -378,7 +379,7 @@ Las reglas que el repo implementa tienen un ID. La skill y los archivos de refer
 | R-57 | Fecha fija: sección FECHAS y ruta crítica hacia atrás con consumo medido; si no cabe antes del freno, aviso el mismo día con tres opciones | 5, 11 |
 | R-58 | L y XL: 12 criterios de producto como máximo, más los B y los de coherencia | 5 |
 | R-59 | Datos personales por conector: se piden solo los campos necesarios; al cerrar, el mecánico lista dónde quedaron copias y el usuario borra las de la app con el comando que le da el Jefe de pits | 5, 12 |
-| R-60 | Cada encargo del PLAN dice si es delegable a una IA externa (nivel auxiliar o estándar ligero, sin conectores, subagentes ni datos personales) y por qué; al pedir la aprobación, una sola pregunta: cuáles delega el usuario; los elegidos van a una bahía con despacho paso a paso, los demás siguen en Claude. En M, con el contrato; en S, solo si el usuario lo pide. Nunca se delegan el triage, el contrato, el plan, el estado, el árbitro, la coherencia ni la integración | 6, 8 |
+| R-60 | Cada encargo del PLAN dice si es delegable a una IA externa (nivel auxiliar o estándar ligero, sin conectores, subagentes ni datos personales) y por qué; al pedir la aprobación, una sola pregunta: cuáles delega el usuario, con el aviso de si conviene (más con 3 o más encargos independientes y alguno de rutina, o para probar una skill o un prompt en otro modelo), que no impide; los elegidos se despachan con `pit-lane:delegar`, los demás siguen en Claude. En M, con el contrato; en S y fuera de Pit Lane, solo si el usuario lo pide, con un mini contrato. Nunca se delegan el triage, el contrato, el plan, el estado, el árbitro, la coherencia ni la integración | 6, 8 |
 | R-61 | Modo C: el Jefe de pits es el coordinador y cada mecánico un hilo; antes de crear el proyecto, hilos en el nivel estándar, coordinador en Opus alto para planificar y medio para coordinar, Pit Lane en los plugins del proyecto e instrucciones del proyecto con la plantilla (tope de hilos, línea de arranque, auditoría con prefijo, freno); encargos que necesitan el equipo del usuario, en un hilo local; la memoria del proyecto guarda hechos y las normas aprobadas van a las instrucciones; `pit-lane/` sigue siendo la verdad | 8, 11 |
 | R-62 | Oscilación: si corregir un criterio rompe otro que ya pasaba y ninguna versión pasa los dos, o el arreglo vuelve a romper el primero, los dos quedan NO PASA marcados OSCILACIÓN y salen del loop como un ESCALADO; decide el usuario | 10 |
 | R-63 | Cada entregable toma un perfil de `references/perfiles.md` (qué se carga, criterios de partida, verificación); MÉTODO lo nombra y los criterios se ajustan al pedido, cuentan para el techo y pasan el pre-vuelo | 5 |
@@ -399,7 +400,7 @@ Las reglas que el repo implementa tienen un ID. La skill y los archivos de refer
 | **Preguntas en un solo bloque** de hasta 4, cada una con opción recomendada; lo menor se decide y se anota. 2 o 3 enfoques solo si hay una elección real de diseño | Un bloque ahorra paradas, y lo anotado sigue siendo vetable |
 | **Sonnet redacta y analiza**; Haiku solo si el encargo trae el texto ya decidido; Opus solo para diseño difícil | Un documento con criterio no es "estructura simple". El modelo barato toma más turnos cuando tiene que interpretar, y eso cuesta más que su precio por token |
 | **Listón binario**, no puntajes | Lo binario se verifica; un puntaje lo pone el mismo que construyó y no dice qué falla |
-| **Dos skills** (`pit-lane` y `gauntlet`) en vez de una por fase | Menos archivos, y gauntlet sigue sirviendo sola para tareas M |
+| **Tres skills** (`pit-lane`, `gauntlet` y, desde la v1.6, `delegar`) en vez de una por fase | Menos archivos, y cada skill sirve sola: gauntlet para una tarea M, delegar para pasar a otra IA una tarea suelta. Delegar vive aparte porque solo se carga cuando se delega: el Jefe de pits ya no lleva sus pasos en cada trabajo |
 | **Modos A y B en la v1**, E desde la v1.3, C desde la v1.5; D fuera | A y B cubren trabajos cortos y largos con lo que la app ofrece hoy; E suma IA de otros proveedores para lo que el usuario delega; C corre el método sobre Projects para trabajos de días que se siguen desde el móvil (H7 se cumple); D es experimental |
 | **Plan Pro**: máximo 2 mecánicos Claude simultáneos y Opus 5.5 como modelo más capaz | Más mecánicos Claude a la vez agotan antes la ventana de 5 horas; los modelos Fable corren con créditos aparte. Si se sube de plan, se puede volver a 3 mecánicos y a Fable |
 | **Modo E: carriles externos en el mismo proyecto**, hasta 2 (1 por herramienta) | Los planes gratis de otros proveedores suman capacidad sin gastar la ventana de Claude en rutina. Un carril por herramienta porque cada una se abre a mano y comparte una sola cuota |
@@ -407,7 +408,7 @@ Las reglas que el repo implementa tienen un ID. La skill y los archivos de refer
 | **El árbitro corre siempre en Claude**, y el externo nunca es experto | El método del árbitro, el contexto limpio y las herramientas de verificación son de Claude; el criterio difícil se queda donde el enrutamiento está garantizado por configuración |
 | **Copiar la salida es integrar, no construir** (R-37, R-51) | El Jefe de pits copia sin cambiar el contenido; si hubiera que editarlo, es una corrección y vuelve a la bahía |
 | **gauntlet vive en este repo** | Es la única fuente: la copia de la cuenta de claude.ai se exporta desde `skills/gauntlet/` |
-| **Delegar lo decide el usuario** (R-60), y R-47 pasa de candado a aviso | El usuario sabe cuánta cuota de Claude le queda y cuánto le cuesta hacer de puente. Delegar ahorra la construcción, no la auditoría, así que el Jefe de pits dice cuándo no conviene, pero no lo impide |
+| **Delegar lo decide el usuario** (R-60, que en la v1.6 absorbió a R-47: de candado a aviso) | El usuario sabe cuánta cuota de Claude le queda y cuánto le cuesta hacer de puente. Delegar ahorra la construcción, no la auditoría, así que el Jefe de pits dice cuándo no conviene, pero no lo impide |
 | **El modo C pone las reglas por escrito en el proyecto** (R-61) | En Projects, un tope de hilos pedido en la conversación es una preferencia, un hilo que llega al límite espera y sigue solo y los hilos en la nube no cargan los plugins del equipo. Lo que no esté en las instrucciones del proyecto no llega a todos los hilos |
 | **Dos criterios que se contradicen salen del loop** (R-62) | Corregir uno rompe el otro y cada ronda deshace la anterior hasta el tope. Como un DEFECTUOSO, lo decide el usuario y el listón sigue congelado |
 | **Perfiles por tipo, no listones de cero** (R-63) | Un listón nuevo en cada trabajo repite olvidos y trae criterios sin método; los de partida ya traen método cerrado y se ajustan al pedido |
@@ -448,6 +449,7 @@ pit-lane/
 ├── .claude-plugin/plugin.json · marketplace.json
 ├── skills/
 │   ├── pit-lane/SKILL.md          el Jefe de pits: fases F0 a F6
+│   ├── delegar/SKILL.md           delegar a una IA externa: bahía, despacho, integración y auditoría (R-48 a R-51, R-60)
 │   └── gauntlet/
 │       ├── SKILL.md
 │       ├── agents/arbitro.md      el método del árbitro (única fuente)
@@ -466,7 +468,7 @@ pit-lane/
 ├── references/
 │   ├── plantillas.md              contrato, encargo, estado
 │   ├── enrutamiento.md            tabla de la sección 7 y reglas
-│   ├── modos-de-ejecucion.md      modos A, B, C y E paso a paso, y la delegación (R-60)
+│   ├── modos-de-ejecucion.md      modos A, B, C y E; los pasos del E están en skills/delegar
 │   ├── mecanico-externo.md        instrucciones del mecánico para cualquier IA (modo E, R-48)
 │   ├── software.md                código y especificaciones de software (R-34)
 │   ├── perfiles.md                perfiles por tipo de entregable (R-63)
@@ -482,7 +484,7 @@ pit-lane/
     └── manual-de-uso.md           guía corta para usarlo
 ```
 
-- **Nombres una vez cargado.** Todo lleva el prefijo del plugin: las skills son `/pit-lane:pit-lane` y `/pit-lane:gauntlet`; los agentes son `pit-lane:mecanico`, `pit-lane:mecanico-experto`, `pit-lane:mecanico-auxiliar`, `pit-lane:lector-ingenuo`, `pit-lane:lector-critico`, `pit-lane:lector-ejecucion` y `pit-lane:arbitro`. La skill del Jefe de pits los llama siempre con prefijo.
+- **Nombres una vez cargado.** Todo lleva el prefijo del plugin: las skills son `/pit-lane:pit-lane`, `/pit-lane:gauntlet` y `/pit-lane:delegar`; los agentes son `pit-lane:mecanico`, `pit-lane:mecanico-experto`, `pit-lane:mecanico-auxiliar`, `pit-lane:lector-ingenuo`, `pit-lane:lector-critico`, `pit-lane:lector-ejecucion` y `pit-lane:arbitro`. La skill del Jefe de pits los llama siempre con prefijo.
 - **Sin duplicados.** La verificación por tipo y `verificar_office.py` viven solo dentro de `skills/gauntlet/`; la skill `pit-lane` remite a ellos. El resumen de auditoría es el de gauntlet.
 - **Texto propio.** Todo el repo está escrito de cero, en español.
 
@@ -504,7 +506,7 @@ La v1 se construyó en once pasos, cada uno en un chat nuevo con su modelo y esf
 | 9 | Piloto con una tarea real de tamaño L |
 | 10 | Ajustes del piloto |
 
-Después vinieron el paso 11 (gauntlet V2.1), la revisión integral del 2026-11-14 y la versión 1.0 de este documento (2026-11-15), que lo reescribió como especificación propia e integró el proceso de software. Las versiones 1.2 a 1.5 (destrabar el loop, modo E, antibucle de `orden-libro` y evaluación comparativa del 2026-11-30) están en `docs/decisiones.md`. El detalle de cada cambio está en `docs/decisiones.md` y en el historial de git.
+Después vinieron el paso 11 (gauntlet V2.1), la revisión integral del 2026-11-14 y la versión 1.0 de este documento (2026-11-15), que lo reescribió como especificación propia e integró el proceso de software. Las versiones 1.2 a 1.6 (destrabar el loop, modo E, antibucle de `orden-libro`, evaluación comparativa del 2026-11-30 y la skill de delegar) están en `docs/decisiones.md`. El detalle de cada cambio está en `docs/decisiones.md` y en el historial de git.
 
 ## 20. Hipótesis
 

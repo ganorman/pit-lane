@@ -46,7 +46,7 @@ Todo despacho de árbitro lleva foco y tope de tiempo: 60 min por defecto, 90 en
 
 Si la columna "Cómo abrirla en una carpeta" dice [CONFIRMAR], el despacho lo avisa y el usuario confirma la carpeta con la respuesta de la IA al guardia del texto pegado (`references/plantillas.md`, sección 4).
 
-- **Nunca experto.** Un encargo externo es de nivel auxiliar (rutina con todo especificado) o **estándar ligero**: redactar o resumir con poco criterio y una sola fuente. Integrar varias fuentes, juzgar o diseñar se queda en Claude (R-13, R-47).
+- **Nunca experto.** Un encargo externo es de nivel auxiliar (rutina con todo especificado) o **estándar ligero**: redactar o resumir con poco criterio y una sola fuente. Integrar varias fuentes, juzgar o diseñar se queda en Claude (R-13, R-60).
 - **Tabla con más de 30 días.** Antes de despachar, el Jefe de pits la verifica en la web. Si una fuente dice otra cosa, gana la fuente: lo anota en "Decisiones tomadas" del contrato, despacha con el valor verificado y le avisa al usuario para que el mantenedor ajuste esta tabla (R-50).
 - El plan gratis de Antigravity lista también modelos de Anthropic y de OpenAI con fecha de retiro (30 de noviembre de 2026). El modo E no los usa: el carril externo es para otro proveedor.
 - Los topes de cada oleada están en R-14 (`skills/pit-lane/SKILL.md`): hasta 2 mecánicos Claude y hasta 2 externos (1 por herramienta), 4 en total.

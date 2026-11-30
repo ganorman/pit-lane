@@ -2,7 +2,7 @@
 
 Metodología de trabajo con Claude: un Jefe de pits que planifica y enruta, mecánicos que ejecutan en paralelo y un árbitro independiente que audita.
 
-Es un plugin de Claude Code con 2 skills y 7 agentes, escrito en español. Versión 1.5 (noviembre de 2026). Las versiones hasta la 1.4 se probaron en un piloto real y en el trabajo `orden-libro`; lo nuevo de la 1.5 (modo C sobre Projects y delegación a otras IA a elección del usuario) todavía no tiene un trabajo real. Licencia MIT.
+Es un plugin de Claude Code con 3 skills y 7 agentes, escrito en español. Versión 1.6 (noviembre de 2026). Las versiones hasta la 1.4 se probaron en un piloto real y en el trabajo `orden-libro`; lo nuevo de la 1.5 y la 1.6 (modo C sobre Projects, delegación a otras IA a elección del usuario y la skill `/pit-lane:delegar`) todavía no tiene un trabajo real. Licencia MIT.
 
 ## Requisitos
 
@@ -30,7 +30,7 @@ git clone https://github.com/ganorman/pit-lane.git ~/.claude/skills/pit-lane
 claude plugin validate ~/.claude/skills/pit-lane
 ```
 
-En una sesión nueva deben aparecer `/pit-lane:pit-lane`, `/pit-lane:gauntlet` y los agentes `pit-lane:…`.
+En una sesión nueva deben aparecer `/pit-lane:pit-lane`, `/pit-lane:gauntlet`, `/pit-lane:delegar` y los agentes `pit-lane:…`.
 
 ## Tus reglas permanentes
 
@@ -44,7 +44,7 @@ El listón base que audita el árbitro (idioma del archivo, fechas reales, nombr
 | M | Un entregable que debe salir bien | `/pit-lane:gauntlet`: contrato, construir y auditar |
 | L y XL | Varios entregables, fuentes o datos compartidos | `/pit-lane:pit-lane`: contrato, plan, mecánicos en paralelo y auditoría |
 
-**Delegar a otra IA.** Desde la v1.5, el plan marca qué encargos puede hacer una IA externa (Antigravity, OpenCode o Codex). Al aprobar, eliges cuáles delegas: esos te llegan con el paso a paso para hacerlos allá, y los demás siguen en Claude. La auditoría siempre vuelve a Claude.
+**Delegar a otra IA.** Desde la v1.5, el plan marca qué encargos puede hacer una IA externa (Antigravity, OpenCode o Codex). Al aprobar, eliges cuáles delegas: esos te llegan con el paso a paso para hacerlos allá, y los demás siguen en Claude. La auditoría siempre vuelve a Claude. Para una tarea suelta, fuera de un trabajo de Pit Lane, usa `/pit-lane:delegar`.
 
 **Projects (modo C).** Si tienes Projects en la pestaña Code, el Jefe de pits puede coordinar un proyecto y cada mecánico es un hilo que sigue solo, también con el equipo apagado. Antes de crear el proyecto te da los ajustes para que no gaste el plan de más.
 
@@ -56,6 +56,6 @@ Ejemplo: *"/pit-lane:pit-lane — 3 informes DOCX con la producción de las fuen
 - Qué es y por qué: `docs/diseno.md` (fuente de verdad)
 - Cómo se trabaja en este repo: `AGENTS.md`
 - Decisiones registradas: `docs/decisiones.md`
-- Skills: `skills/pit-lane` (flujo completo) y `skills/gauntlet` (auditoría)
+- Skills: `skills/pit-lane` (flujo completo), `skills/gauntlet` (auditoría) y `skills/delegar` (delegar a otra IA)
 - Créditos: `NOTICE` · Licencia: `LICENSE` (MIT)
 - Errores y propuestas: [issues del repo](https://github.com/ganorman/pit-lane/issues)

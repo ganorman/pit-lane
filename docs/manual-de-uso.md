@@ -26,7 +26,7 @@ git clone https://github.com/ganorman/pit-lane.git ~/.claude/skills/pit-lane
 claude plugin validate ~/.claude/skills/pit-lane
 ```
 
-Abre una sesión nueva y comprueba que existen `/pit-lane:pit-lane`, `/pit-lane:gauntlet` y los 7 agentes con prefijo `pit-lane:`. Si en otro equipo no carga, declara la carpeta en la variable `CLAUDE_CODE_PLUGIN_DIRS` de tu configuración de usuario (hipótesis H9).
+Abre una sesión nueva y comprueba que existen `/pit-lane:pit-lane`, `/pit-lane:gauntlet`, `/pit-lane:delegar` y los 7 agentes con prefijo `pit-lane:`. Si en otro equipo no carga, declara la carpeta en la variable `CLAUDE_CODE_PLUGIN_DIRS` de tu configuración de usuario (hipótesis H9).
 
 ## 3. Elegir el tamaño
 
@@ -35,6 +35,7 @@ Abre una sesión nueva y comprueba que existen `/pit-lane:pit-lane`, `/pit-lane:
 | S | Tarea chica, sin riesgo | Pídelo directo, sin contrato |
 | M | Un entregable con revisión | `/pit-lane:gauntlet` |
 | L / XL | Varios entregables o fuentes | `/pit-lane:pit-lane` |
+| Cualquiera | Quieres que otra IA haga una tarea suelta | `/pit-lane:delegar` |
 
 ## 4. Flujo paso a paso
 
@@ -62,7 +63,7 @@ Abre una sesión nueva y comprueba que existen `/pit-lane:pit-lane`, `/pit-lane:
 Si tienes Codex (app de escritorio de ChatGPT), Antigravity u OpenCode, puedes delegarles encargos para ahorrar cuota de Claude. Tú decides cuáles, al aprobar el plan (en M, al aprobar el contrato). Por cada encargo que delegues, el Jefe de pits arma una carpeta aislada (la bahía) y te da el paso a paso: en qué carpeta abrir la herramienta y cómo, el modelo, el texto que pegas y el aviso que le devuelves, *"terminó E03"*. Si ve el informe antes, sigue solo. Después comprueba qué archivos se tocaron, integra y audita en Claude.
 - Nunca se delegan el plan, la auditoría, los encargos expertos ni los que usan conectores o datos personales.
 - Delegar ahorra la construcción, no la auditoría. En trabajos con pocos encargos, el Jefe de pits te avisa si no conviene; decides tú.
-Pasos en `references/modos-de-ejecucion.md`.
+Para una tarea suelta, fuera de un trabajo de Pit Lane, pide `/pit-lane:delegar`: te propone un mini contrato de 3 a 5 criterios y la herramienta; con tu sí, arma la bahía y, al terminar, audita en Claude. Pasos en `skills/delegar/SKILL.md`.
 
 **Projects (modo C)**
 Si tienes Projects en la pestaña Code de la app, el Jefe de pits puede coordinar un proyecto y cada mecánico es un hilo: sigue solo en la nube, también con el equipo apagado, y lo ves desde el móvil en el panel Overview. Antes de crear el proyecto te da los ajustes:

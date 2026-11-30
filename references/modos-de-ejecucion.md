@@ -10,7 +10,7 @@ Cómo se lanzan los mecánicos. Origen: secciones 8, 9 y 10 del diseño (`docs/d
 | **B. Sesiones paralelas** | Cada mecánico es una sesión completa de la pestaña Code, que el Jefe de pits crea con `start_session`, lista, lee y a la que escribe | Encargos de más de una hora, que escriben en un sistema vivo, o cuando quieres entrar a la sesión de un mecánico | El Jefe de pits los fija al crear la sesión; si la herramienta no lo permite, el selector de la sesión | **v1**; creación por el Jefe, **v1.4** |
 | **C. Projects** | El Jefe de pits es el coordinador de un proyecto y cada mecánico es un hilo, en la nube o en el equipo del usuario | Trabajos de varias horas o días, con varios encargos, que el usuario quiere seguir desde el móvil o con el equipo apagado (R-61) | **Thread model** y **Thread effort** del proyecto; un encargo distinto lo pide en su tarea (R-61) | **v1.5**; sin piloto (H13 a H17) |
 | **D. Agent teams** | Líder con compañeros y lista de tareas compartida | — | Se nombra el modelo al crear cada compañero | Fuera: experimental, sin reanudación |
-| **E. Bahías externas** | Un encargo lo ejecuta una IA de otro proveedor (Codex, Antigravity, OpenCode) en una carpeta aislada; el Jefe de pits integra y audita en Claude | Los encargos delegables que el usuario elige delegar al aprobar (R-60); conviene más con 3 o más encargos independientes (R-47) | Selector de la herramienta externa; el modelo y el razonamiento van en el despacho (R-49, R-50) | **v1.3**; delegación a elección, **v1.5** |
+| **E. Bahías externas** | Un encargo lo ejecuta una IA de otro proveedor (Codex, Antigravity, OpenCode) en una carpeta aislada; el Jefe de pits integra y audita en Claude | Los encargos delegables que el usuario elige delegar al aprobar (R-60); pasos en `pit-lane:delegar` | Selector de la herramienta externa; el modelo y el razonamiento van en el despacho (R-49, R-50) | **v1.3**; delegación a elección, **v1.5** |
 
 El modo D está fuera por ser experimental. Un mismo trabajo puede mezclar A, B o C con E.
 
@@ -75,67 +75,13 @@ En la app de escritorio, el Jefe de pits crea la sesión de cada mecánico con `
 
 ## Modo E — Bahías externas
 
-Un encargo lo ejecuta la IA de otro proveedor, en la misma máquina y el mismo proyecto. El mecánico externo trabaja en una **bahía**: una carpeta aislada con sus instrucciones, su encargo, copias de lo que necesita y una única carpeta de salida. La integración y la auditoría siguen en Claude. Del bloque de reglas comunes valen R-11, R-12, R-14, R-30, R-31, R-37 y R-40; la línea de arranque (R-15) la reemplaza el texto del despacho (R-49).
+Un encargo lo ejecuta la IA de otro proveedor (Codex, Antigravity, OpenCode), en la misma máquina y el mismo proyecto, dentro de una **bahía**: una carpeta aislada con sus instrucciones, su encargo, copias de lo que necesita y una única carpeta de salida. La integración y la auditoría siguen en Claude.
 
-### Cuándo (R-60, R-47)
+**Los pasos son de `pit-lane:delegar`** (`skills/delegar/SKILL.md`): qué se puede delegar y cómo se ofrece (R-60), armar la bahía con el inventario antes (R-48), despachar con el formato fijo (R-49), integrar y auditar en Claude (R-51). Aquí queda solo lo que toca a la coordinación:
 
-- **Lo decide el usuario** (R-60). En el PLAN, cada encargo trae "Delegable": sí, con la herramienta sugerida, o no, con el motivo. Al pedir la aprobación, el Jefe de pits pregunta una sola vez: «¿Delegas alguno? Se pueden E02 y E04». Los que el usuario elige pasan a `Ejecutor:` de esa herramienta y se despachan aquí; los demás siguen en Claude sin cambios.
-- **Es delegable** un encargo de nivel auxiliar o estándar ligero (R-50) que no usa conectores, subagentes ni datos personales. **Nunca se delegan:** el triage, el contrato, el plan y `estado.md`; el árbitro y la auditoría de coherencia (R-51); un encargo de `pit-lane:mecanico-experto`; integrar la salida al entregable (R-37).
-- **Cuándo conviene** (R-47): con 3 o más encargos independientes y alguno de rutina, o para probar una skill o un prompt en otro modelo. Fuera de eso, armar la bahía e integrar puede costar más de lo que se ahorra, y la auditoría sigue gastando Claude. El Jefe de pits lo dice al ofrecer la delegación; no la impide.
-- **En M** la pregunta va con el contrato: si el usuario delega la construcción, la sesión arma una bahía en `pit-lane/bahias/M-<herramienta>/`, integra con "terminó" y sigue el loop de `pit-lane:gauntlet` con el árbitro en Claude. **En S** no se ofrece, salvo que el usuario lo pida.
-- El encargo declara `Ejecutor:` con la herramienta, y en "Modelo" el modelo y el razonamiento del proveedor (`references/plantillas.md`, sección 2).
-- Antes de despachar, si la tabla de modelos externos de `references/enrutamiento.md` tiene más de 30 días, el Jefe de pits la verifica en la web (R-50).
-
-### Armar la bahía (R-48)
-
-Una carpeta por encargo externo: `<carpeta del trabajo>\pit-lane\bahias\E0x-<herramienta>\`.
-
-| Pieza | Qué es | Cómo la deja el Jefe de pits |
-|---|---|---|
-| `AGENTS.md` | Copia de `references/mecanico-externo.md` | Solo lectura |
-| `ENCARGO.md` | Copia del encargo de `pit-lane/encargos/`, con "Avance" como **última** sección | Escribible: el ejecutor solo escribe en "Avance" |
-| `entrada\` | Copias de lo que el encargo necesita (datos maestros, fuentes, plantillas), nunca los originales | Solo lectura |
-| `salida\` | Lo único que el ejecutor puede escribir. `salida\_borrador\` es para sus archivos de trabajo y no se integra | Vacía |
-
-**Bahía cerrada** (R-48). Si la herramienta externa ofrece limitar la escritura a la carpeta que se abrió (un permiso, un modo de espacio de trabajo o un worktree), el despacho pide activarlo. El inventario sigue siendo la comprobación: solo ve la carpeta del trabajo, así que una escritura fuera de ella no se detecta.
-
-1. Copia las piezas y marca como solo lectura `AGENTS.md` y todo `entrada\`: `Get-ChildItem <bahía>\entrada -Recurse -File | ForEach-Object { $_.IsReadOnly = $true }`, y lo mismo con `AGENTS.md`.
-2. Guarda una copia de `ENCARGO.md` tal como se despacha en `pit-lane/auditorias/E0x-encargo-despacho.md`.
-3. Toma el **inventario antes**: el hash de cada archivo de la carpeta del trabajo, fuera de `pit-lane\auditorias\`.
-   ```powershell
-   $t = '<carpeta del trabajo>'
-   Get-ChildItem $t -Recurse -File | Where-Object { $_.FullName -notlike "$t\pit-lane\auditorias\*" } |
-     Get-FileHash | Select-Object Hash, @{n='Ruta'; e={ $_.Path.Substring($t.Length) }} |
-     Export-Csv "$t\pit-lane\auditorias\E0x-inventario-antes.csv" -NoTypeInformation
-   ```
-- **Variante con git.** Si el proyecto usa git y el encargo necesita el repositorio entero como entrada, la bahía puede ser un worktree (`git worktree add <bahía> -b bahia/E0x`). `AGENTS.md`, `ENCARGO.md` y `salida\` van en su raíz (si el proyecto ya tiene `AGENTS.md`, el del worktree se reemplaza y ese cambio nunca se confirma), el resto del repositorio hace de `entrada\` y el control del paso "Integrar" es `git status --porcelain` dentro del worktree.
-
-### Despachar (R-49)
-
-El Jefe de pits le da al usuario un bloque por encargo, con la plantilla de `references/plantillas.md`, sección 4: ID, herramienta, modelo y razonamiento; la ruta absoluta de la bahía y el paso exacto para abrir la herramienta **dentro** de ella (columna "Cómo abrirla en una carpeta" de `references/enrutamiento.md`); el texto que se pega, con el guardia de la carpeta; y el aviso de fin. El usuario abre la herramienta en esa carpeta, pone el modelo y el razonamiento en su selector y pega el texto. Si la IA responde que no ve `AGENTS.md` ni `ENCARGO.md`, el usuario la cierra y la vuelve a abrir en la bahía. Cada despacho cuenta para los topes de R-14 hasta que se integra.
-
-### Aviso de fin (R-51)
-
-No hay aviso entre proveedores. Por eso el Jefe de pits **lee el "Avance" de cada bahía despachada en cada turno** y cuando el usuario pide estado: si encuentra la línea "Informe final" del mecánico externo, integra sin esperar más. Si la sesión tiene una herramienta para vigilar un archivo o programar una comprobación, la usa para leer ese "Avance" cada pocos minutos mientras haya bahías abiertas (hipótesis H18). El aviso del usuario, **"terminó E0x"**, sigue valiendo siempre.
-
-### Integrar (R-51)
-
-Con "terminó E0x":
-1. Lee el informe final de "Avance" (15 líneas o menos). No lee el entregable completo (R-31).
-2. Toma el **inventario después** con el mismo comando (archivo `E0x-inventario-despues.csv`) y compara:
-   ```powershell
-   Compare-Object (Import-Csv "$t\pit-lane\auditorias\E0x-inventario-antes.csv") (Import-Csv "$t\pit-lane\auditorias\E0x-inventario-despues.csv") -Property Ruta, Hash
-   ```
-   Solo pueden aparecer `salida\` y `ENCARGO.md` de las bahías despachadas, las superficies de escritura de los encargos Claude de la misma oleada y los archivos del Jefe de pits (`estado.md`, `encargos/`). En `ENCARGO.md`, todo lo anterior a "Avance" debe ser idéntico a `E0x-encargo-despacho.md`. Cualquier otro cambio se anota en la bitácora como **escritura fuera de la bahía**, se muestra al usuario y cuenta como un fallo de H12.
-3. Copia `salida\` (sin `_borrador\`) a la ruta de la línea "Integra en:" del encargo, y pasa al encargo de `pit-lane/encargos/` el estado, el "Avance" y el "Qué no funcionó" del informe (R-17, R-18). Copiar la salida es integrar, no construir (R-37): el Jefe de pits no cambia una palabra del entregable.
-
-### Auditar (R-51)
-
-El Jefe de pits lanza `pit-lane:arbitro` **en Claude**, sobre el entregable integrado, con el modelo y el esfuerzo de la línea "Árbitro:" del encargo, y lleva la bitácora en `pit-lane/auditorias/E0x.md`, como en el modo A (R-24, R-39). El árbitro corre siempre en Claude, nunca en la herramienta externa. Como el constructor no es Opus, si el error es costoso el árbitro es Opus (R-36).
-
-- **Corrección.** Los fallos vuelven a la bahía: el Jefe de pits agrega a `ENCARGO.md`, justo antes de "Avance", la sección "Fallos de la auditoría — ronda N" con la tabla de fallos, renueva la copia de despacho y el inventario antes, y le da al usuario el mismo formato de despacho (R-49).
-- **Escalada** (R-27). Si un criterio falla dos rondas seguidas, el encargo pasa a Claude: `pit-lane:mecanico` en modo A, que retoma desde `salida\` y el "Avance".
-- **Freno** (R-30). Con el freno activo tampoco se despachan bahías: su auditoría corre en Claude. La cuota de la herramienta externa es aparte; si se acaba, el ejecutor escribe su avance y se detiene.
+- El encargo delegado declara `Ejecutor:` con la herramienta y, en "Modelo", el modelo y el razonamiento del proveedor (`references/plantillas.md`, sección 2). Nunca va a una bahía un encargo de `pit-lane:mecanico-experto` (R-50).
+- Del bloque de reglas comunes valen R-11, R-12, R-14, R-30, R-31, R-37 y R-40; la línea de arranque (R-15) la reemplaza el texto del despacho (R-49).
+- Cada despacho cuenta para los topes de R-14 hasta que se integra. Con el freno activo no se despachan bahías, porque su auditoría corre en Claude (R-30).
 
 ---
 

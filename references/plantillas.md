@@ -185,7 +185,7 @@ Cuando termine, escríbeme: "terminó E05". Si yo veo antes su "Informe final" e
 
 - La primera línea sale de la línea "Ejecutor:" y "Modelo:" del encargo y de la tabla de modelos externos (`references/enrutamiento.md`, R-50): ID, herramienta y dónde se ejecuta, modelo, razonamiento.
 - El paso 1 sale de la columna "Cómo abrirla en una carpeta" de esa tabla. Si la columna está vacía para esa herramienta, el Jefe de pits lo dice y pide al usuario que confirme la carpeta en la respuesta del paso 2 antes de dejarla trabajar.
-- **Ofrecer antes de despachar** (R-60). Este bloque solo se da para los encargos que el usuario eligió delegar al aprobar el plan (o el contrato, en M). Si no delegó ninguno, no hay bloque: los encargos siguen en Claude.
+- Este bloque solo se da para lo que el usuario eligió delegar (R-60); los pasos de antes y después del despacho están en `pit-lane:delegar`.
 - El texto que se pega no cambia entre encargos ni entre rondas: lo que cambia es el `ENCARGO.md` de la bahía. Lleva el guardia de la carpeta porque es lo único que la IA lee aunque la abran en otro sitio (`orden-libro`, 2026-11-27: abierta en la raíz del repo, buscó `ENCARGO.md` por su cuenta).
 
 ---
