@@ -182,7 +182,7 @@ El Jefe de pits trabaja como coordinador de un proyecto de Projects (pestaña Co
 
 **Pasos:**
 1. El usuario aprueba contrato, plan y enrutamiento en el proyecto (R-08). El coordinador escribe los archivos de `pit-lane/` (R-10).
-2. Por cada oleada, el coordinador propone los hilos y espera el OK (R-14). Cada hilo arranca con la línea estándar (R-15) y, si su modelo no es el del proyecto, lo pide en su tarea (R-12).
+2. El coordinador despacha por oleadas de hasta 2 hilos (R-14), sin pedir otro OK: la aprobación del plan basta (R-08). Si en el primer trabajo abre más hilos de los que dicen las instrucciones (H16), desde ahí propone cada oleada y espera el OK. Cada hilo arranca con la línea estándar (R-15) y, si su modelo no es el del proyecto, lo pide en su tarea (R-12).
 3. **Encargos que necesitan el equipo del usuario** (render o recálculo de Office con `verificar_office.py`, una base local, una carpeta que no se sube): hilo en el equipo del usuario (**Work locally**). Ese hilo usa los plugins y ajustes del equipo, pero no carga la memoria del proyecto: lo que deba saber va en las instrucciones o en su encargo.
 4. Cada hilo construye, prueba, lanza su árbitro como subagente y lleva su bitácora (R-39, H14). El coordinador ve en Overview qué hilo terminó o espera respuesta y actualiza `estado.md` leyendo los encargos (R-18).
 5. **Freno** (R-30). Al 80 %, ningún hilo nuevo y cada hilo escribe su avance y se detiene. En Projects, un hilo que llega al límite espera y sigue solo cuando se renueva: si los hilos no pueden leer el uso (H15), el usuario pausa el proyecto entero (Pause).

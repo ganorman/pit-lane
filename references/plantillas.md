@@ -202,8 +202,8 @@ la conversación y sobre la memoria del proyecto.
 
 ## Coordinador (Jefe de pits)
 - Sigue la skill /pit-lane:pit-lane. No construye entregables (R-37).
-- Un hilo por encargo; como máximo [2] hilos trabajando a la vez (R-14). Antes de cada oleada,
-  propone los hilos y espera el OK del usuario.
+- Un hilo por encargo; como máximo [2] hilos trabajando a la vez (R-14). Despacha por oleadas:
+  el siguiente hilo se abre cuando termina uno de los que trabajan.
 - Modelo de cada hilo: el de la línea "Modelo:" de su encargo; si no es el de Project settings,
   lo pide en la tarea del hilo (R-12).
 
@@ -217,8 +217,8 @@ la conversación y sobre la memoria del proyecto.
 
 ## Freno (R-30)
 - Al 80 % de la ventana de 5 horas o del límite semanal, o si el usuario dice "freno": ningún
-  hilo nuevo; cada hilo escribe su avance y se detiene. Si un hilo no puede leer el uso, sigue
-  hasta terminar su paso y se detiene; el usuario puede pausar el proyecto entero.
+  hilo nuevo; cada hilo escribe su avance y se detiene. Si nadie puede leer el uso, el freno lo
+  pone el usuario con la pausa del proyecto.
 
 ## Normas aprobadas (R-33)
 - [una línea por norma que el usuario aprobó en este trabajo]

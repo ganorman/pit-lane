@@ -206,7 +206,7 @@ Reglas:
 **Cuánto cumple cada modo el requisito de que el Jefe de pits despache tras tu aprobación:**
 - **Modo A: lo cumple.** El Jefe de pits lanza los mecánicos con el modelo y el esfuerzo del plan.
 - **Modo B: lo cumple** desde la v1.4. El Jefe de pits crea las sesiones con `start_session`, con el modelo, el esfuerzo y la línea de arranque, y la sesión le avisa al terminar (H4).
-- **Modo C: lo cumple.** El coordinador abre los hilos tras el OK de cada oleada. Pero el tope de hilos es una preferencia que el coordinador sigue, no un límite de la plataforma, y un hilo que llega al límite de uso espera y sigue solo: por eso las reglas van en las instrucciones del proyecto (R-61).
+- **Modo C: lo cumple.** El coordinador abre los hilos por oleadas tras la aprobación del plan. Pero el tope de hilos es una preferencia que el coordinador sigue, no un límite de la plataforma, y un hilo que llega al límite de uso espera y sigue solo: por eso las reglas van en las instrucciones del proyecto (R-61).
 - **Modo E: a medias, como el B.** Abres tú la herramienta externa en la bahía y pegas el texto del despacho; el aviso de fin es manual ("terminó E0x"). El despacho dice cómo abrir la herramienta dentro de la bahía, y el texto pegado lleva un guardia: si en la carpeta no están `AGENTS.md` y `ENCARGO.md`, la IA se detiene sin buscar en otras carpetas.
 
 **Modo C en breve** (R-61; pasos en `references/modos-de-ejecucion.md`, nombres de ajustes en `references/adaptador-claude.md`):
@@ -525,7 +525,7 @@ Después vinieron el paso 11 (gauntlet V2.1), la revisión integral del 2026-11-
 | H13 | Pit Lane carga en los hilos en la nube agregado en Project settings > Plugins | Primer trabajo en modo C | Los encargos van en hilos locales, que usan los plugins del equipo | Abierta |
 | H14 | Un hilo puede lanzar `pit-lane:arbitro` como subagente | Primer trabajo en modo C | El coordinador abre un hilo aparte, de solo lectura, que hace de árbitro | Abierta |
 | H15 | El coordinador o los hilos pueden leer el uso del plan | Primer trabajo en modo C | El freno es manual: "freno" o la pausa del proyecto | Abierta |
-| H16 | El tope de hilos escrito en las instrucciones del proyecto se respeta | Primer trabajo en modo C con 3 o más encargos | Pedir siempre "propón los hilos y espera mi OK" antes de cada oleada | Abierta |
+| H16 | El tope de hilos escrito en las instrucciones del proyecto se respeta | Primer trabajo en modo C con 3 o más encargos | El coordinador propone cada oleada y espera el OK del usuario | Abierta |
 | H17 | La pregunta lateral `/btw` funciona dentro de un hilo | Primer trabajo en modo C | Preguntar el estado al coordinador | Abierta |
 | H18 | El Jefe de pits detecta el "Informe final" en el "Avance" de una bahía sin que el usuario avise | Primer trabajo con una bahía | El aviso sigue siendo "terminó E0x" | Abierta |
 | H19 | Codex respeta la bahía como Antigravity | Un encargo real en Codex con inventario antes y después | Codex sale de las herramientas sugeridas para delegar hasta una nueva prueba | Abierta (ver H12) |
