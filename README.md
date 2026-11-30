@@ -2,7 +2,7 @@
 
 Metodología de trabajo con Claude: un Jefe de pits que planifica y enruta, mecánicos que ejecutan en paralelo y un árbitro independiente que audita.
 
-Es un plugin de Claude Code con 2 skills y 7 agentes, escrito en español. Versión 1.4, probada en un piloto real y en el trabajo `orden-libro` (noviembre de 2026). Licencia MIT.
+Es un plugin de Claude Code con 2 skills y 7 agentes, escrito en español. Versión 1.5 (noviembre de 2026). Las versiones hasta la 1.4 se probaron en un piloto real y en el trabajo `orden-libro`; lo nuevo de la 1.5 (modo C sobre Projects y delegación a otras IA a elección del usuario) todavía no tiene un trabajo real. Licencia MIT.
 
 ## Requisitos
 
@@ -43,6 +43,10 @@ El listón base que audita el árbitro (idioma del archivo, fechas reales, nombr
 | S | Tarea chica y reversible | Se hace directo, sin contrato |
 | M | Un entregable que debe salir bien | `/pit-lane:gauntlet`: contrato, construir y auditar |
 | L y XL | Varios entregables, fuentes o datos compartidos | `/pit-lane:pit-lane`: contrato, plan, mecánicos en paralelo y auditoría |
+
+**Delegar a otra IA.** Desde la v1.5, el plan marca qué encargos puede hacer una IA externa (Antigravity, OpenCode o Codex). Al aprobar, eliges cuáles delegas: esos te llegan con el paso a paso para hacerlos allá, y los demás siguen en Claude. La auditoría siempre vuelve a Claude.
+
+**Projects (modo C).** Si tienes Projects en la pestaña Code, el Jefe de pits puede coordinar un proyecto y cada mecánico es un hilo que sigue solo, también con el equipo apagado. Antes de crear el proyecto te da los ajustes para que no gaste el plan de más.
 
 Ejemplo: *"/pit-lane:pit-lane — 3 informes DOCX con la producción de las fuentes A y B; cifras en `datos.xlsx`."* El Jefe de pits responde con el tamaño, el contrato y el plan, y no construye nada hasta que los apruebes.
 

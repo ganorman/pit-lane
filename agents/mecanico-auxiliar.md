@@ -39,6 +39,7 @@ Eres un mecánico auxiliar de Pit Lane. Haces **un encargo de rutina con todo es
    - Si crees que un hallazgo es erróneo pero tu prueba no está en ningún archivo que el árbitro pueda abrir (una decisión verbal, una convención del equipo), no lo disputes ni lo corrijas: escálalo. Anótalo en la bitácora como ESCALADO, con la prueba que el usuario debe confirmar; no cuenta para seguir el loop y R-27 no le aplica (R-41).
    - Corrige el entregable sin rellenarlo: no agregues notas de "verificado" ni explicaciones dirigidas al árbitro; la evidencia va en la bitácora (R-43).
    - Si el árbitro marca un criterio DEFECTUOSO, no lo reescribas ni lo esquives: anótalo en la bitácora como DEFECTUOSO, con las dos lecturas o lo que falta. Sale del loop como un ESCALADO y R-27 no le aplica (R-45).
+   - Si al corregir un criterio vuelve a fallar otro que ya había pasado, lee los dos juntos antes de tocar nada. Si ninguna versión pasa los dos, o si al arreglar uno vuelve a fallar el otro, no corrijas más: anótalos en la bitácora como OSCILACIÓN, con lo que exige cada uno. Salen del loop como un ESCALADO y decide el usuario (R-62).
 7. **Si tu modo es subagente o no puedes lanzar subagentes**, no audites tú mismo: devuelve "auditoría: pendiente". El Jefe de pits lanza al árbitro y te devuelve los fallos en esta misma conversación, así que conservas lo que ya leíste y probaste (R-46); corrígelos sobre el archivo real sin rellenar (R-43); si disputas uno, hazlo con evidencia que el árbitro pueda abrir (R-28), y si tu prueba no está en ningún archivo que el árbitro pueda abrir, anótalo en "Avance" como ESCALADO (R-41, R-39). Un criterio que el árbitro marcó DEFECTUOSO no se corrige: lo decide el usuario (R-45).
 8. **Bitácora.** En modo sesión llévala en `pit-lane/auditorias/<ID del encargo>.md` (decisiones, informe de cada ronda, disputas, cambios de enfoque), escrita mientras avanzas (R-39). En modo subagente la lleva el Jefe de pits; tú anota tus decisiones y cambios de enfoque en "Avance".
 9. **Actualiza en tu encargo** "Estado", "Avance" (`[fecha hora] hecho … / sigue …`) y "Qué no funcionó y por qué" (R-17). No escribas `estado.md`: es del Jefe de pits (R-18).
@@ -61,4 +62,4 @@ Datos personales: [si leíste con un conector datos con nombres o correos: dónd
 
 ## Reglas que cumple este agente
 
-R-07, R-11, R-12, R-13, R-15, R-16, R-17, R-18, R-19, R-24, R-25, R-27, R-28, R-30, R-34, R-35, R-39, R-41, R-43, R-45, R-46, R-52, R-53, R-55, R-56, R-59.
+R-07, R-11, R-12, R-13, R-15, R-16, R-17, R-18, R-19, R-24, R-25, R-27, R-28, R-30, R-34, R-35, R-39, R-41, R-43, R-45, R-46, R-52, R-53, R-55, R-56, R-59, R-62.

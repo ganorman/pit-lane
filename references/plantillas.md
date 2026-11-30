@@ -146,7 +146,7 @@ Rondas del trabajo: x/y · día d de D · uso semanal: n % · [fecha fija y holg
 
 ## Trabajando
 - E01 — [nombre] — [modelo · esfuerzo] — [en qué va] — rondas de su entregable x/3
-- E05 — [nombre] — espera a E01   ← encargo listo que no arranca hasta que termine otro
+- E05 — [nombre] — en cola: espera a E01   ← aún no arranca; sale de aquí cuando termine E01
 
 ## Esperan tu decisión
 - E02 — [nombre] — [qué se necesita decidir; para un pendiente (a), costo acumulado y las tres opciones de R-52]
