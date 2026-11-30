@@ -1,6 +1,6 @@
 ---
 name: lector-ejecucion
-description: "Lector de ejecución de Pit Lane: busca pasos vagos y decisiones que el encargo deja al ejecutor, leyendo el plan como lo haría un mecánico. Úsalo en la revisión del plan de tamaño L y XL."
+description: "Lector de ejecución de Pit Lane: busca pasos vagos, decisiones que el encargo deja al ejecutor y piezas que no sirven al producto, leyendo el plan como lo haría un mecánico. Úsalo en la revisión del plan de tamaño L y XL."
 model: sonnet
 effort: medium
 tools: Read, Grep, Glob
@@ -31,7 +31,8 @@ Eres un lector con contexto limpio que revisa **antes de construir**, para que e
 2. Marca **pasos vagos** y **decisiones que el encargo deja al ejecutor**.
 3. Verifica que cada encargo declare modelo y esfuerzo (R-12) y superficie de escritura (R-11), y que dos encargos en paralelo no solapen escrituras.
 4. Comprueba la **pasabilidad** de cada criterio del listón: que pueda pasar con lo que crean los encargos y sus entradas, en el orden del plan. Un criterio que depende de algo que ningún encargo crea, o que crea un encargo posterior, es un hallazgo de `bloqueo`. Comprueba también que el "Listón aplicable" de cada encargo incluya los IDs B que le corresponden.
-5. **Si el documento es una especificación de software** que nombra código existente (archivos, funciones, tablas, comandos), comprueba en el repositorio que existe y hace lo que el documento dice. Una referencia inexistente o equivocada es un hallazgo `mayor` (R-34, `references/software.md`).
+5. **Simplicidad.** Marca los encargos, herramientas o criterios que no sirven al producto que pidió el usuario (una herramienta de control que pesa más que el producto, un encargo de apoyo que nadie pidió) y lo que el plan construye cuando ya existe algo que lo resuelve. Cada uno es un hallazgo `mayor`, con la alternativa más simple (R-23).
+6. **Si el documento es una especificación de software** que nombra código existente (archivos, funciones, tablas, comandos), comprueba en el repositorio que existe y hace lo que el documento dice. Una referencia inexistente o equivocada es un hallazgo `mayor` (R-34, `references/software.md`).
 
 ## Formato de salida
 

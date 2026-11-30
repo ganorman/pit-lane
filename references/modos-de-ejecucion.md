@@ -8,11 +8,11 @@ Cómo se lanzan los mecánicos. Origen: secciones 8, 9 y 10 del diseño (`docs/d
 |---|---|---|---|---|
 | **A. Subagentes** | Mecánicos dentro de la sesión del Jefe de pits | Encargos de menos de una hora; lectura y análisis; funciona también en el chat | Parámetros del despacho o definición del agente | **v1** |
 | **B. Sesiones paralelas** | Cada mecánico es una sesión completa de la pestaña Code, que el Jefe de pits crea con `start_session`, lista, lee y a la que escribe | Encargos de más de una hora, que escriben en un sistema vivo, o cuando quieres entrar a la sesión de un mecánico | El Jefe de pits los fija al crear la sesión; si la herramienta no lo permite, el selector de la sesión | **v1**; creación por el Jefe, **v1.4** |
-| **C. Projects** | Coordinador con hilos, en la nube o en tu equipo | Trabajo de días que debe seguir con el equipo apagado | Ajustes del proyecto | Evaluar en el piloto si tu cuenta lo tiene |
+| **C. Projects** | El Jefe de pits es el coordinador de un proyecto y cada mecánico es un hilo, en la nube o en el equipo del usuario | Trabajos de varias horas o días, con varios encargos, que el usuario quiere seguir desde el móvil o con el equipo apagado (R-61) | **Thread model** y **Thread effort** del proyecto; un encargo distinto lo pide en su tarea (R-61) | **v1.5**; sin piloto (H13 a H17) |
 | **D. Agent teams** | Líder con compañeros y lista de tareas compartida | — | Se nombra el modelo al crear cada compañero | Fuera: experimental, sin reanudación |
-| **E. Bahías externas** | Un encargo lo ejecuta una IA de otro proveedor (Codex, Antigravity, OpenCode) en una carpeta aislada; el Jefe de pits integra y audita en Claude | 3 o más encargos independientes y alguno de rutina, o probar una skill o un prompt en otro modelo (R-47) | Selector de la herramienta externa; el modelo y el razonamiento van en el despacho (R-49, R-50) | **v1.3** |
+| **E. Bahías externas** | Un encargo lo ejecuta una IA de otro proveedor (Codex, Antigravity, OpenCode) en una carpeta aislada; el Jefe de pits integra y audita en Claude | Los encargos delegables que el usuario elige delegar al aprobar (R-60); conviene más con 3 o más encargos independientes (R-47) | Selector de la herramienta externa; el modelo y el razonamiento van en el despacho (R-49, R-50) | **v1.3**; delegación a elección, **v1.5** |
 
-Los modos C y D no se usan en la v1. El modo C queda por evaluar (hipótesis H7: si tu cuenta tiene Projects); el D está fuera por ser experimental.
+El modo D está fuera por ser experimental. Un mismo trabajo puede mezclar A, B o C con E.
 
 ---
 
@@ -77,10 +77,12 @@ En la app de escritorio, el Jefe de pits crea la sesión de cada mecánico con `
 
 Un encargo lo ejecuta la IA de otro proveedor, en la misma máquina y el mismo proyecto. El mecánico externo trabaja en una **bahía**: una carpeta aislada con sus instrucciones, su encargo, copias de lo que necesita y una única carpeta de salida. La integración y la auditoría siguen en Claude. Del bloque de reglas comunes valen R-11, R-12, R-14, R-30, R-31, R-37 y R-40; la línea de arranque (R-15) la reemplaza el texto del despacho (R-49).
 
-### Cuándo (R-47)
+### Cuándo (R-60, R-47)
 
-- Hay **3 o más encargos independientes y alguno es de rutina**, o hace falta **probar una skill o un prompt en otro modelo**. Fuera de eso no compensa: armar la bahía, integrar y auditar cuesta más que lo que se ahorra.
-- Solo encargos de nivel auxiliar o estándar ligero (R-50). Un encargo de `pit-lane:mecanico-experto` no va nunca a una bahía.
+- **Lo decide el usuario** (R-60). En el PLAN, cada encargo trae "Delegable": sí, con la herramienta sugerida, o no, con el motivo. Al pedir la aprobación, el Jefe de pits pregunta una sola vez: «¿Delegas alguno? Se pueden E02 y E04». Los que el usuario elige pasan a `Ejecutor:` de esa herramienta y se despachan aquí; los demás siguen en Claude sin cambios.
+- **Es delegable** un encargo de nivel auxiliar o estándar ligero (R-50) que no usa conectores, subagentes ni datos personales. **Nunca se delegan:** el triage, el contrato, el plan y `estado.md`; el árbitro y la auditoría de coherencia (R-51); un encargo de `pit-lane:mecanico-experto`; integrar la salida al entregable (R-37).
+- **Cuándo conviene** (R-47): con 3 o más encargos independientes y alguno de rutina, o para probar una skill o un prompt en otro modelo. Fuera de eso, armar la bahía e integrar puede costar más de lo que se ahorra, y la auditoría sigue gastando Claude. El Jefe de pits lo dice al ofrecer la delegación; no la impide.
+- **En M** la pregunta va con el contrato: si el usuario delega la construcción, la sesión arma una bahía en `pit-lane/bahias/M-<herramienta>/`, integra con "terminó" y sigue el loop de `pit-lane:gauntlet` con el árbitro en Claude. **En S** no se ofrece, salvo que el usuario lo pida.
 - El encargo declara `Ejecutor:` con la herramienta, y en "Modelo" el modelo y el razonamiento del proveedor (`references/plantillas.md`, sección 2).
 - Antes de despachar, si la tabla de modelos externos de `references/enrutamiento.md` tiene más de 30 días, el Jefe de pits la verifica en la web (R-50).
 
@@ -94,6 +96,8 @@ Una carpeta por encargo externo: `<carpeta del trabajo>\pit-lane\bahias\E0x-<her
 | `ENCARGO.md` | Copia del encargo de `pit-lane/encargos/`, con "Avance" como **última** sección | Escribible: el ejecutor solo escribe en "Avance" |
 | `entrada\` | Copias de lo que el encargo necesita (datos maestros, fuentes, plantillas), nunca los originales | Solo lectura |
 | `salida\` | Lo único que el ejecutor puede escribir. `salida\_borrador\` es para sus archivos de trabajo y no se integra | Vacía |
+
+**Bahía cerrada** (R-48). Si la herramienta externa ofrece limitar la escritura a la carpeta que se abrió (un permiso, un modo de espacio de trabajo o un worktree), el despacho pide activarlo. El inventario sigue siendo la comprobación: solo ve la carpeta del trabajo, así que una escritura fuera de ella no se detecta.
 
 1. Copia las piezas y marca como solo lectura `AGENTS.md` y todo `entrada\`: `Get-ChildItem <bahía>\entrada -Recurse -File | ForEach-Object { $_.IsReadOnly = $true }`, y lo mismo con `AGENTS.md`.
 2. Guarda una copia de `ENCARGO.md` tal como se despacha en `pit-lane/auditorias/E0x-encargo-despacho.md`.
@@ -110,9 +114,9 @@ Una carpeta por encargo externo: `<carpeta del trabajo>\pit-lane\bahias\E0x-<her
 
 El Jefe de pits le da al usuario un bloque por encargo, con la plantilla de `references/plantillas.md`, sección 4: ID, herramienta, modelo y razonamiento; la ruta absoluta de la bahía y el paso exacto para abrir la herramienta **dentro** de ella (columna "Cómo abrirla en una carpeta" de `references/enrutamiento.md`); el texto que se pega, con el guardia de la carpeta; y el aviso de fin. El usuario abre la herramienta en esa carpeta, pone el modelo y el razonamiento en su selector y pega el texto. Si la IA responde que no ve `AGENTS.md` ni `ENCARGO.md`, el usuario la cierra y la vuelve a abrir en la bahía. Cada despacho cuenta para los topes de R-14 hasta que se integra.
 
-### Aviso de fin
+### Aviso de fin (R-51)
 
-No hay aviso automático entre proveedores. El usuario escribe **"terminó E0x"**. Si pide el estado antes, el Jefe de pits lee la sección "Avance" de cada bahía.
+No hay aviso entre proveedores. Por eso el Jefe de pits **lee el "Avance" de cada bahía despachada en cada turno** y cuando el usuario pide estado: si encuentra la línea "Informe final" del mecánico externo, integra sin esperar más. Si la sesión tiene una herramienta para vigilar un archivo o programar una comprobación, la usa para leer ese "Avance" cada pocos minutos mientras haya bahías abiertas (hipótesis H18). El aviso del usuario, **"terminó E0x"**, sigue valiendo siempre.
 
 ### Integrar (R-51)
 
@@ -152,6 +156,7 @@ El Jefe de pits lanza `pit-lane:arbitro` **en Claude**, sobre el entregable inte
 | M | La sesión que construye | Junto al entregable |
 | L y XL, modo A | El Jefe de pits lanza el árbitro de cada encargo (`pit-lane:arbitro`, con el modelo y el esfuerzo de la línea "Árbitro:" del encargo) | `pit-lane/auditorias/E0x.md`, la lleva el Jefe de pits |
 | L y XL, modo B | Cada mecánico lanza el árbitro de su encargo (`pit-lane:arbitro`, con el modelo y el esfuerzo de la línea "Árbitro:" del encargo, no los suyos) | `pit-lane/auditorias/E0x.md`, la lleva el mecánico |
+| L y XL, modo C | Cada hilo lanza el árbitro de su encargo como subagente (H14); si no puede, el coordinador abre un hilo aparte, de solo lectura, que hace de árbitro | `pit-lane/auditorias/E0x.md`, la lleva el hilo |
 | L y XL, modo E | El Jefe de pits, en Claude, sobre el entregable integrado (R-51) | `pit-lane/auditorias/E0x.md`, la lleva el Jefe de pits |
 | L y XL, coherencia entre entregables | El Jefe de pits, cuando todos los encargos terminaron | `pit-lane/auditorias/coherencia.md` |
 
@@ -165,6 +170,27 @@ El Jefe de pits lanza `pit-lane:arbitro` **en Claude**, sobre el entregable inte
 
 El Jefe de pits lee `estado.md` y los encargos **antes** de confiar en lo que recuerda, y reanuda cada mecánico en su última línea de avance. Si cambia un dato compartido, edita `datos-maestros.md` y avisa solo a los mecánicos cuyos encargos lo citan (R-21).
 
-## Modos C y D
+## Modo C — Projects (R-61)
 
-Sin pasos concretos en la v1: esta referencia solo recoge su fila de la tabla. El C queda por evaluar (H7) y el D está fuera (decisión 2026-11-14).
+El Jefe de pits trabaja como coordinador de un proyecto de Projects (pestaña Code de la app, web o móvil; no en la terminal) y cada mecánico es un hilo: una sesión completa, en la nube o en el equipo del usuario. Projects pone la infraestructura (hilos que siguen con el equipo apagado, panel Overview, Library, móvil); Pit Lane pone las reglas. Los nombres de los ajustes están en `references/adaptador-claude.md`. Sin piloto todavía: las hipótesis H13 a H17 dicen qué falta confirmar.
+
+**Antes de crear el proyecto** (el usuario lo hace con los datos que le da el Jefe de pits):
+1. **Modelos.** Thread model y Thread effort = los del mecánico estándar (Sonnet · medio); un proyecto nuevo trae Opus con esfuerzo alto, que gasta el plan más rápido. Coordinator model = Opus con esfuerzo alto para F0 a F2; después, medio para coordinar (R-12, R-13).
+2. **Plugin.** Pit Lane en Project settings > Plugins: los hilos en la nube no cargan los plugins del equipo ni las skills de un repositorio (H13).
+3. **Instrucciones del proyecto** con la plantilla de `references/plantillas.md`, sección 5: tope de hilos, línea de arranque, auditoría con prefijo `pit-lane:` y freno. Un tope pedido en la conversación es una preferencia, no un límite: escrito en las instrucciones llega a cada hilo (R-14, H16).
+4. **Carpeta del trabajo.** Un repositorio de GitHub o archivos subidos al proyecto (se copian hasta 100 archivos y 200 MB por carpeta). `pit-lane/` sigue siendo la verdad: Overview muestra el estado, pero `estado.md` es el que manda (R-18, R-20).
+
+**Pasos:**
+1. El usuario aprueba contrato, plan y enrutamiento en el proyecto (R-08). El coordinador escribe los archivos de `pit-lane/` (R-10).
+2. Por cada oleada, el coordinador propone los hilos y espera el OK (R-14). Cada hilo arranca con la línea estándar (R-15) y, si su modelo no es el del proyecto, lo pide en su tarea (R-12).
+3. **Encargos que necesitan el equipo del usuario** (render o recálculo de Office con `verificar_office.py`, una base local, una carpeta que no se sube): hilo en el equipo del usuario (**Work locally**). Ese hilo usa los plugins y ajustes del equipo, pero no carga la memoria del proyecto: lo que deba saber va en las instrucciones o en su encargo.
+4. Cada hilo construye, prueba, lanza su árbitro como subagente y lleva su bitácora (R-39, H14). El coordinador ve en Overview qué hilo terminó o espera respuesta y actualiza `estado.md` leyendo los encargos (R-18).
+5. **Freno** (R-30). Al 80 %, ningún hilo nuevo y cada hilo escribe su avance y se detiene. En Projects, un hilo que llega al límite espera y sigue solo cuando se renueva: si los hilos no pueden leer el uso (H15), el usuario pausa el proyecto entero (Pause).
+6. **Correcciones.** El usuario puede escribir en la caja del hilo para un ajuste pequeño (R-22). Para preguntar cómo va un hilo sin gastar su contexto, la pregunta lateral de la app (`/btw`), si funciona en el hilo (H17).
+7. **Memoria del proyecto.** Guarda hechos del trabajo (datos, decisiones). Una norma nueva solo entra a las instrucciones del proyecto después de que el usuario la apruebe (R-33).
+
+**Escalada en el modo C** (R-27): el coordinador abre un hilo nuevo con el modelo de un nivel más, pedido en su tarea; el hilo retoma desde "Avance" (R-17).
+
+## Modo D
+
+Fuera (decisión 2026-11-14): experimental y sin reanudación.
