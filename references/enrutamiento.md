@@ -55,7 +55,7 @@ Si la columna "Cómo abrirla en una carpeta" dice [CONFIRMAR], el despacho lo av
 
 - Un subagente acepta `model` (`sonnet`, `opus`, `haiku`, `fable`) y `effort` (`low` a `max`) en su definición y en cada invocación. **La invocación gana a la definición.** El parámetro de esfuerzo por invocación requiere Claude Code v2.1.292 o posterior.
 - En la app de escritorio, cada sesión tiene su selector de modelo y de esfuerzo.
-- En Projects hay ajustes separados de modelo y esfuerzo para el coordinador y para los hilos.
+- En Projects hay ajustes separados de modelo y esfuerzo para el coordinador y para los hilos; un proyecto nuevo trae Opus con esfuerzo alto en los hilos, así que el Jefe de pits pide bajarlos al nivel estándar (R-61). Los nombres de los ajustes están en `references/adaptador-claude.md`.
 - En el modo E, el modelo y el razonamiento se ponen en el selector de la herramienta externa; el Jefe de pits los escribe en la primera línea del despacho (R-49).
 
 ## Advertencia: variables de entorno que anulan el enrutamiento

@@ -1,6 +1,6 @@
 # Plantillas de Pit Lane
 
-Contrato, encargo, `estado.md` y despacho externo. El resumen de auditoría y la bitácora no se repiten aquí: se usan las de `skills/gauntlet/references/plantillas.md` (secciones 2 y 3).
+Contrato, encargo, `estado.md`, despacho externo e instrucciones del proyecto (modo C). El resumen de auditoría y la bitácora no se repiten aquí: se usan las de `skills/gauntlet/references/plantillas.md` (secciones 2 y 3).
 
 Estructura de carpetas de un trabajo L o XL. La carpeta del trabajo es la que indique el usuario o, si no indica ninguna, el directorio de trabajo de la sesión; `entrada/` y `entregables/` son la organización sugerida y el contrato puede fijar otras rutas:
 
@@ -32,11 +32,14 @@ Aprobado: AAAA-MM-DD   ← lo escribe el Jefe de pits cuando el usuario aprueba
                     qué campos se piden y cuáles no (R-59)
 ## FECHAS ✚         solo si hay fecha fija (ventana, entrega): la fecha y la ruta crítica hacia atrás,
                     cada paso con duración estimada, holgura y consumo estimado (R-57)
-## MÉTODO           fuentes (rutas), skills que se usan, modo, modelo y esfuerzo del árbitro, rondas máx. 3
-                    (2 en control, R-53)
+## MÉTODO           fuentes (rutas), perfil de cada entregable (references/perfiles.md, R-63), skills que
+                    se usan, modo, modelo y esfuerzo del árbitro, rondas máx. 3 (2 en control, R-53);
+                    árbitro doble solo si se pide (XL y error difícil de revertir, R-24)
 ## LISTÓN           ID | se exige (PASA / NO PASA) | método cerrado | evidencia esperada
                     (método cerrado: comando, lista finita de casos o cotejo con un archivo, R-54;
-                    en L y XL, 12 criterios de producto como máximo, R-58)
+                    si un dato externo lo permite, el método coteja contra él antes que contra lo que
+                    el propio entregable afirma; en L y XL, 12 criterios de producto como máximo, R-58)
+                    + criterios de partida del perfil de cada entregable, ajustados al pedido (R-63)
                     + listón base B1…B6 que aplique
                     + casos de aceptación de cada entregable de control (R-53)
                     + completitud ✚: cada punto P1, P2… aparece en el entregable, o su ausencia es una
@@ -53,7 +56,8 @@ Aprobado: AAAA-MM-DD   ← lo escribe el Jefe de pits cuando el usuario aprueba
 ## ENTREGABLE       archivos, formato, restricciones
 ## DATOS MAESTROS ✚ ruta del archivo único con cifras, fechas, nombres y precios compartidos
 ## PLAN ✚           solo L y XL: tabla de encargos (ver sección 2) con clase (producto | control | apoyo,
-                    R-53), modelo y esfuerzo; con FECHAS, columna "Ruta crítica" (R-57)
+                    R-53), modelo, esfuerzo y "Delegable" (sí, con la herramienta sugerida | no, con el
+                    motivo, R-60); con FECHAS, columna "Ruta crítica" (R-57)
 ## PRESUPUESTO ✚    por oleada: Claude máx. 2 · externos máx. 2 (1 por herramienta) · total 4 · freno de gasto
                     (5 h y semanal, R-30) · rondas por entregable: 3 (2 en control) · rondas totales del
                     trabajo · horas estimadas por encargo (R-55)
@@ -71,6 +75,9 @@ Reglas que el contrato hace cumplir:
 - **Fuentes web.** Cada página que se use como fuente se guarda como archivo en `entrada/fuentes/`, con su índice, y el árbitro coteja contra esa copia (R-42).
 - **PRESUPUESTO.** Por oleada, hasta 2 mecánicos Claude y hasta 2 externos (1 por herramienta), 4 en total; expertos solo en Claude (R-14). Rondas por entregable y totales, y horas por encargo; al llegar a un tope, el Jefe de pits para y presenta R-52 (R-55).
 - **Método cerrado y techo.** Ningún criterio de espacio abierto ("resiste cualquier…"); en L y XL, 12 criterios de producto como máximo (R-54, R-58).
+- **Conciliar antes que afirmar.** Si el criterio se puede cotejar con un dato externo (el total de la fuente, un conteo del archivo de origen, la copia guardada de una página), ese es su método; comprobar lo que el propio entregable dice de sí mismo es el último recurso (R-54).
+- **Perfil.** Cada entregable toma de `references/perfiles.md` las skills, los criterios de partida y la verificación de su tipo; los criterios se ajustan al pedido y pasan el pre-vuelo como cualquier otro (R-63).
+- **Delegable.** En el PLAN, cada encargo dice si se puede delegar a una IA externa y por qué. Al pedir la aprobación, el Jefe de pits pregunta una sola vez cuáles delega el usuario (R-60).
 - **Clase.** Cada entregable es producto, control o apoyo, con el listón de su clase (R-53).
 - **FECHAS.** Con fecha fija, ruta crítica hacia atrás y aviso el mismo día si no cabe antes del freno (R-57).
 
@@ -84,6 +91,7 @@ Un archivo por encargo, con esta plantilla (R-10). Junta en un solo archivo lo q
 # E01 — [nombre]
 Estado: pendiente | en curso | en auditoría | terminado | espera decisión
 Ejecutor: claude | codex | antigravity | opencode
+Delegable: sí — <herramienta sugerida> | no — <motivo>   (R-60; lo decide el usuario al aprobar)
 Clase: producto | control | apoyo   (R-53)
 Origen: plan | derivado de E0x (R-52: con el OK del usuario, una ronda, solo los pendientes (a))
 Presupuesto: rondas usadas por su entregable x/y · horas estimadas (R-55)
@@ -138,6 +146,7 @@ Rondas del trabajo: x/y · día d de D · uso semanal: n % · [fecha fija y holg
 
 ## Trabajando
 - E01 — [nombre] — [modelo · esfuerzo] — [en qué va] — rondas de su entregable x/3
+- E05 — [nombre] — en cola: espera a E01   ← aún no arranca; sale de aquí cuando termine E01
 
 ## Esperan tu decisión
 - E02 — [nombre] — [qué se necesita decidir; para un pendiente (a), costo acumulado y las tres opciones de R-52]
@@ -170,9 +179,50 @@ E05 · OpenCode · DeepSeek V4.1 Flash Free · razonamiento: el que declare el e
 2. Pega: "Primero di en qué carpeta estás. Si en ella no están AGENTS.md y ENCARGO.md, detente y
    dímelo: no busques en otras carpetas. Si están, léelos y ejecuta el encargo. Escribe solo en
    salida\ y en la sección Avance de ENCARGO.md."
-Cuando termine, escríbeme: "terminó E05"
+   Si la herramienta ofrece limitar la escritura a la carpeta abierta, actívalo antes de pegar (R-48).
+Cuando termine, escríbeme: "terminó E05". Si yo veo antes su "Informe final" en Avance, sigo solo.
 ```
 
 - La primera línea sale de la línea "Ejecutor:" y "Modelo:" del encargo y de la tabla de modelos externos (`references/enrutamiento.md`, R-50): ID, herramienta y dónde se ejecuta, modelo, razonamiento.
 - El paso 1 sale de la columna "Cómo abrirla en una carpeta" de esa tabla. Si la columna está vacía para esa herramienta, el Jefe de pits lo dice y pide al usuario que confirme la carpeta en la respuesta del paso 2 antes de dejarla trabajar.
+- **Ofrecer antes de despachar** (R-60). Este bloque solo se da para los encargos que el usuario eligió delegar al aprobar el plan (o el contrato, en M). Si no delegó ninguno, no hay bloque: los encargos siguen en Claude.
 - El texto que se pega no cambia entre encargos ni entre rondas: lo que cambia es el `ENCARGO.md` de la bahía. Lleva el guardia de la carpeta porque es lo único que la IA lee aunque la abran en otro sitio (`orden-libro`, 2026-11-27: abierta en la raíz del repo, buscó `ENCARGO.md` por su cuenta).
+
+---
+
+## 5. Instrucciones del proyecto (modo C)
+
+En el modo C (R-61), el Jefe de pits es el coordinador de un proyecto de Projects y los mecánicos son sus hilos. Este texto va en **Project settings > Memory > Project instructions**, que llega a cada hilo nuevo y al coordinador. El límite es de 16 000 caracteres: el texto resume y remite al plugin, no lo copia. El Jefe de pits lo llena con los datos del trabajo y se lo da al usuario para pegarlo.
+
+```markdown
+# Pit Lane — [trabajo]
+Este proyecto trabaja con el plugin Pit Lane. Carpeta del trabajo: [ruta o repositorio].
+Contrato aprobado: pit-lane/contrato.md. Estado: pit-lane/estado.md. Los archivos mandan sobre
+la conversación y sobre la memoria del proyecto.
+
+## Coordinador (Jefe de pits)
+- Sigue la skill /pit-lane:pit-lane. No construye entregables (R-37).
+- Un hilo por encargo; como máximo [2] hilos trabajando a la vez (R-14). Despacha por oleadas:
+  el siguiente hilo se abre cuando termina uno de los que trabajan.
+- Modelo de cada hilo: el de la línea "Modelo:" de su encargo; si no es el de Project settings,
+  lo pide en la tarea del hilo (R-12).
+
+## Cada hilo (mecánico)
+- Primera acción: "Tu encargo está en <ruta>. Léelo entero antes de nada y sigue desde donde
+  se quedó." (R-15)
+- Escribe solo en la superficie de escritura de su encargo (R-11).
+- Audita con pit-lane:gauntlet y pit-lane:arbitro, siempre con el prefijo pit-lane: (R-39).
+  Nunca con otra skill de auditoría que tenga el mismo nombre sin prefijo.
+- Informa en 15 líneas o menos y actualiza Estado, Avance y Qué no funcionó (R-16, R-17).
+
+## Freno (R-30)
+- Al 80 % de la ventana de 5 horas o del límite semanal, o si el usuario dice "freno": ningún
+  hilo nuevo; cada hilo escribe su avance y se detiene. Si nadie puede leer el uso, el freno lo
+  pone el usuario con la pausa del proyecto.
+
+## Normas aprobadas (R-33)
+- [una línea por norma que el usuario aprobó en este trabajo]
+```
+
+- La memoria del proyecto guarda hechos del trabajo (datos, decisiones). Una norma nueva entra aquí solo después de que el usuario la apruebe (R-33).
+- Los hilos que corren en el equipo del usuario no cargan la memoria del proyecto, pero sí estas instrucciones: lo que todos deben saber va aquí.

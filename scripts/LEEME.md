@@ -42,3 +42,13 @@ echo '{"rate_limits":{"five_hour":{"used_percentage":42.3},"seven_day":{"used_pe
 ```
 
 El parámetro opcional `-Ruta` cambia dónde se escribe el archivo.
+
+# Chequeo del repo
+
+`chequeo-repo.py` comprueba la coherencia del propio repo antes de publicar una versión: que cada regla de la sección 15 del diseño aparezca en la skill, en `references/` o en un agente; que ningún archivo cite una regla que no existe; que ningún agente se nombre sin el prefijo `pit-lane:`; los límites de líneas de `SKILL.md` y `AGENTS.md`; que la versión coincida en `plugin.json`, `README.md` y el diseño, y que el modelo y el esfuerzo de cada agente sean los de la sección 18. Necesita Python 3.
+
+```bash
+python scripts/chequeo-repo.py
+```
+
+Sale con código 0 si no hay errores. Los marcadores [CONFIRMAR] se informan como aviso, no como error.

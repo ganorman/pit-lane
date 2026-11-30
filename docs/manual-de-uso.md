@@ -41,8 +41,8 @@ Abre una sesión nueva y comprueba que existen `/pit-lane:pit-lane`, `/pit-lane:
 1. **Pide la tarea completa.** Incluye fuentes, formato y destinatario. Ejemplo: *"Con Pit Lane: 3 DOCX con producción de las fuentes A y B. Español, cifras en `datos.xlsx`."*
 2. **Triage.** El Jefe de pits responde con el tamaño y el motivo. Puedes vetarlo.
 3. **Contrato.** Lee INSTRUCCIONES ORIGINALES y el LISTÓN. Es tu único veto. Responde las preguntas críticas (máximo 4).
-4. **Plan** (L y XL). Revisa los encargos, modelos y esfuerzos.
-5. **Aprobación.** Aprueba contrato y plan en un bloque. En XL son dos aprobaciones, salvo que pidas una sola. Queda `Aprobado: AAAA-MM-DD` y el listón se congela.
+4. **Plan** (L y XL). Revisa los encargos, modelos y esfuerzos. Cada encargo dice si se puede delegar a otra IA y por qué.
+5. **Aprobación.** Aprueba contrato y plan en un bloque. En XL son dos aprobaciones, salvo que pidas una sola. Queda `Aprobado: AAAA-MM-DD` y el listón se congela. Junto con la aprobación te llega una sola pregunta: qué encargos delegas. Si dices que ninguno, todo sigue en Claude (R-60).
 6. **Ejecución.** Los mecánicos construyen y prueban. Devuelven un informe de 15 líneas.
 7. **Auditoría.** Un árbitro nuevo revisa cada encargo, con un máximo de 3 rondas (2 si es una herramienta de control). Al tope, nada abre un encargo nuevo sin tu OK: te llegan los pendientes con lo que ya costaron (R-52). En L y XL hay además una auditoría de coherencia entre los entregables.
 8. **Cierre.** Recibes las rutas de los entregables, el resumen de auditoría y la lista "revisa tú".
@@ -58,8 +58,18 @@ Abre una sesión nueva y comprueba que existen `/pit-lane:pit-lane`, `/pit-lane:
 3. Fija tus valores del listón base (idioma, nombres, marcas) en `~/.claude/pit-lane-liston-base.md`; el formato está en `skills/gauntlet/references/liston-base-ejemplo.md`.
 4. Si un entregable es código o una especificación de software, el Jefe de pits aplica el proceso de `references/software.md`: no hace falta instalar nada más.
 
-**Otra IA como mecánico (modo E)**
-Si tienes Codex (app de escritorio de ChatGPT), Antigravity u OpenCode, el Jefe de pits puede mandarles encargos de rutina. Arma una carpeta aislada por encargo (la bahía) y te da un bloque con la carpeta en la que debes abrir la herramienta (y cómo hacerlo), el modelo, el texto que pegas y el aviso que le devuelves: *"terminó E03"*. Después comprueba qué archivos se tocaron, integra y audita en Claude. Pasos en `references/modos-de-ejecucion.md`.
+**Delegar a otra IA (modo E)**
+Si tienes Codex (app de escritorio de ChatGPT), Antigravity u OpenCode, puedes delegarles encargos para ahorrar cuota de Claude. Tú decides cuáles, al aprobar el plan (en M, al aprobar el contrato). Por cada encargo que delegues, el Jefe de pits arma una carpeta aislada (la bahía) y te da el paso a paso: en qué carpeta abrir la herramienta y cómo, el modelo, el texto que pegas y el aviso que le devuelves, *"terminó E03"*. Si ve el informe antes, sigue solo. Después comprueba qué archivos se tocaron, integra y audita en Claude.
+- Nunca se delegan el plan, la auditoría, los encargos expertos ni los que usan conectores o datos personales.
+- Delegar ahorra la construcción, no la auditoría. En trabajos con pocos encargos, el Jefe de pits te avisa si no conviene; decides tú.
+Pasos en `references/modos-de-ejecucion.md`.
+
+**Projects (modo C)**
+Si tienes Projects en la pestaña Code de la app, el Jefe de pits puede coordinar un proyecto y cada mecánico es un hilo: sigue solo en la nube, también con el equipo apagado, y lo ves desde el móvil en el panel Overview. Antes de crear el proyecto te da los ajustes:
+1. **Modelos:** hilos en Sonnet con esfuerzo medio (un proyecto nuevo trae Opus con esfuerzo alto, que gasta el plan más rápido); coordinador en Opus con esfuerzo alto para planificar.
+2. **Plugin:** Pit Lane en Project settings > Plugins.
+3. **Instrucciones del proyecto:** un texto que te da listo para pegar, con el tope de hilos y el freno.
+Los encargos que necesitan tu equipo (por ejemplo, revisar un Word o un Excel con Office) van en un hilo local, con **Work locally**. Si llegas al 80 % del plan y los hilos no se detienen solos, pausa el proyecto. Para preguntarle a un hilo cómo va sin gastar su contexto, prueba `/btw`. Pasos en `references/modos-de-ejecucion.md`.
 
 **Con otra IA (ChatGPT, Gemini, etc.) sin Claude**
 No tiene subagentes ni enrutamiento de modelos. Solo se traslada el método:

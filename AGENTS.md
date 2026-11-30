@@ -18,18 +18,18 @@ pit-lane/
 │   ├── pit-lane/SKILL.md       el Jefe de pits: fases F0 a F6
 │   └── gauntlet/               contrato, loop de auditoría, verificación por tipo
 ├── agents/                     mecánicos (3), lectores (3) y árbitro (envoltorio)
-├── references/                 plantillas, enrutamiento, modos de ejecución y software
-├── scripts/                    freno de gasto (status line) y su LEEME.md
-└── docs/                       diseño, decisiones y manual de uso
+├── references/                 plantillas, enrutamiento, modos, software, perfiles y adaptador de Claude
+├── scripts/                    freno de gasto (status line), chequeo del repo y su LEEME.md
+└── docs/                       diseño, decisiones, escenarios de prueba y manual de uso
 ```
 
 | Pieza | Para qué |
 |---|---|
 | `skills/pit-lane/SKILL.md` | El flujo F0 a F6. Cita cada regla por ID y remite a `references/` para el detalle |
 | `skills/gauntlet/` | La auditoría. Es lo único que contiene la verificación por tipo y `verificar_office.py` |
-| `references/` | El detalle que la skill no repite: plantillas, tabla de enrutamiento, pasos de los modos A, B y E, instrucciones del mecánico externo, proceso de software |
+| `references/` | El detalle que la skill no repite: plantillas, tabla de enrutamiento, pasos de los modos A, B, C y E y la delegación, instrucciones del mecánico externo, proceso de software, perfiles por tipo de entregable y el adaptador con los nombres propios de Claude Code |
 | `agents/` | Un archivo por agente; `model` y `effort` del frontmatter según la sección 18 del diseño |
-| `scripts/` | `uso-statusline.ps1` escribe el porcentaje de uso en `~/.claude/pit-lane-uso.json` |
+| `scripts/` | `uso-statusline.ps1` escribe el porcentaje de uso en `~/.claude/pit-lane-uso.json`; `chequeo-repo.py` comprueba la coherencia del repo |
 | `docs/decisiones.md` | Registro de decisiones, una por línea, con fecha |
 
 **Nombres una vez cargado:** todo lleva el prefijo del plugin. Las skills son `/pit-lane:pit-lane` y `/pit-lane:gauntlet`. Los agentes son `pit-lane:mecanico`, `pit-lane:mecanico-experto`, `pit-lane:mecanico-auxiliar`, `pit-lane:lector-ingenuo`, `pit-lane:lector-critico`, `pit-lane:lector-ejecucion` y `pit-lane:arbitro`.
@@ -38,7 +38,7 @@ pit-lane/
 
 ### Reglas de contenido
 
-1. **Reglas con ID.** Las reglas del sistema son R-01 a R-59 (sección 15 del diseño). Toda regla que aparece en la skill, en `references/` o en un agente lleva su ID, por ejemplo "(R-12)". No se inventan reglas: si falta algo, se marca **[CONFIRMAR]** y se lleva a `docs/decisiones.md` como pendiente del mantenedor.
+1. **Reglas con ID.** Las reglas del sistema son R-01 a R-63 (sección 15 del diseño). Toda regla que aparece en la skill, en `references/` o en un agente lleva su ID, por ejemplo "(R-12)". No se inventan reglas: si falta algo, se marca **[CONFIRMAR]** y se lleva a `docs/decisiones.md` como pendiente del mantenedor.
 2. **Sin duplicados.** Cada contenido vive en un solo archivo y los demás remiten a él. La verificación por tipo y el resumen de auditoría son de `skills/gauntlet/`; las plantillas y la tabla de enrutamiento, de `references/`.
 3. **Prefijo siempre.** Ninguna skill ni agente nombra a un agente ni a la skill gauntlet sin el prefijo `pit-lane:`. Excepciones: el campo `name` del frontmatter, las rutas de archivo y el contenido original de `skills/gauntlet/`.
 4. **`skills/gauntlet/` no se reescribe.** Es la skill del mantenedor con los ajustes registrados en `docs/decisiones.md` (paso 2, paso 10, V2.1 y las revisiones de noviembre de 2026). Cualquier otro cambio necesita su aprobación. Es la única fuente de gauntlet: la copia de la cuenta de claude.ai se exporta desde aquí.
@@ -52,7 +52,7 @@ pit-lane/
 2. Declara tu superficie de escritura y no salgas de ella. Si el encargo dice "no modifiques X", X no se toca aunque tenga un error: se reporta.
 3. Si encuentras una contradicción entre el diseño y el repo, repórtala y detente.
 4. Cada decisión que tomes y que no estaba escrita va a `docs/decisiones.md`: una línea con fecha AAAA-MM-DD.
-5. Comprueba lo que escribiste sobre el archivo real: IDs de regla presentes, nombres con prefijo, límites de líneas.
+5. Comprueba lo que escribiste sobre el archivo real: corre `python scripts/chequeo-repo.py` (IDs de regla, prefijos, límites de líneas, versiones, modelo de los agentes). Antes de publicar una versión, corre también los escenarios de `docs/escenarios.md` que toque el cambio.
 
 ### Git
 
@@ -74,4 +74,4 @@ En una sesión nueva de la app de escritorio deben aparecer `/pit-lane:pit-lane`
 
 ### Hipótesis abiertas
 
-Las hipótesis H1 a H12 están en la sección 20 del diseño, con su resultado. H3 falló (el freno usa `get_usage`), H9 se cumple en el equipo del mantenedor y H10 se resolvió haciendo que en modo A el Jefe de pits lance los árbitros, H4 se cumple (el Jefe crea las sesiones del modo B con `start_session`, desde la v1.4), y H11 se cumplió en una prueba (falta un encargo real); H12 (las IA externas respetan la bahía del modo E) se cumplió con Antigravity y falta probarla con Codex; las demás siguen abiertas. Cualquier ajuste nuevo se aplica solo si el mantenedor lo aprueba.
+Las hipótesis H1 a H19 están en la sección 20 del diseño, con su resultado. H3 falló (el freno usa `get_usage`), H9 se cumple en el equipo del mantenedor y H10 se resolvió haciendo que en modo A el Jefe de pits lance los árbitros, H4 se cumple (el Jefe crea las sesiones del modo B con `start_session`, desde la v1.4), y H11 se cumplió en una prueba (falta un encargo real); H12 (las IA externas respetan la bahía del modo E) se cumplió con Antigravity y falta probarla con Codex (H19); H7 se cumple (Projects está en la cuenta del mantenedor) y el modo C se escribió en la v1.5, con H13 a H18 abiertas hasta su primer trabajo; las demás siguen abiertas. Cualquier ajuste nuevo se aplica solo si el mantenedor lo aprueba.
